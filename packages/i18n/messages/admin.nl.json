@@ -399,9 +399,9 @@
     "sections": "Onderdelen",
     "saved": "Instellingen opgeslagen",
     "invalid": "Sommige velden zijn niet geldig. Controleer de gemarkeerde velden.",
-    "conflictTitle": "Iemand anders heeft de instellingen gewijzigd",
-    "conflictDescription": "Laad opnieuw om de nieuwste instellingen te zien. Je niet-opgeslagen wijzigingen gaan verloren.",
-    "reload": "Opnieuw laden",
+    "duplicateNamesTitle": "Productnamen zijn niet uniek",
+    "duplicateNamesDescription": "Unieke productnamen kunnen alleen aan als elk product een eigen naam heeft. “{name}” wordt door meer dan één product gebruikt: geef ze een andere naam en sla daarna opnieuw op.",
+    "duplicateNamesShow": "Toon deze producten",
     "section": {
       "general": {
         "title": "Algemeen",

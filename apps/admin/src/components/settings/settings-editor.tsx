@@ -1,6 +1,6 @@
 'use client';
 
-import { ShopApiError, type ShopConfigurationDocument } from '@shopvirge-ce/core';
+import type { ShopConfigurationDocument } from '@shopvirge-ce/core';
 import { shopConfigSchema, type ShopConfigForm } from '@shopvirge-ce/core/schemas';
 import { Alert, AlertDescription, AlertTitle } from '@shopvirge-ce/ui/components/alert';
 import { Badge } from '@shopvirge-ce/ui/components/badge';
@@ -24,8 +24,8 @@ import {
 import { Switch } from '@shopvirge-ce/ui/components/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shopvirge-ce/ui/components/tabs';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, CreditCard, Loader2, Save, TriangleAlert } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -42,6 +42,7 @@ import { useAdmin } from '@/lib/admin-context';
 
 import {
   ALT_SLOTS,
+  duplicateProductName,
   emptyLanguage,
   englishLanguageName,
   fromConfigForm,
@@ -95,7 +96,6 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
   const t = useTranslations('settings');
   const tc = useTranslations('common');
   const { api } = useAdmin();
-  const queryClient = useQueryClient();
   const form = useForm<FormInput, unknown, ShopConfigForm>({
     resolver: zodResolver(shopConfigSchema),
     defaultValues: toConfigForm(doc.config),
@@ -110,7 +110,7 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
     success: false,
     onSuccess: () => toast.success(t('saved')),
   });
-  const conflict = save.error instanceof ShopApiError && save.error.isConflict;
+  const duplicateName = duplicateProductName(save.error);
 
   return (
     <Form {...form}>
@@ -147,19 +147,16 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
             </ul>
           </nav>
           <div className="space-y-6">
-            {conflict ? (
+            {duplicateName ? (
               <Alert variant="destructive">
                 <TriangleAlert />
-                <AlertTitle>{t('conflictTitle')}</AlertTitle>
+                <AlertTitle>{t('duplicateNamesTitle')}</AlertTitle>
                 <AlertDescription className="flex flex-wrap items-center gap-3">
-                  {t('conflictDescription')}
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => queryClient.invalidateQueries({ queryKey: qk.config })}
-                  >
-                    {t('reload')}
+                  {t('duplicateNamesDescription', { name: duplicateName })}
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/products?q=${encodeURIComponent(duplicateName)}`}>
+                      {t('duplicateNamesShow')}
+                    </Link>
                   </Button>
                 </AlertDescription>
               </Alert>

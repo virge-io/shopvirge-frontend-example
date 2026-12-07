@@ -57,7 +57,7 @@ Forms use react-hook-form with the zod schemas from `@shopvirge-ce/core/schemas`
 - **Prices:** stored excluding VAT, as the backend does. A switch lets you enter prices including VAT; the field converts with the VAT rate of the chosen tax category and shows the other amount below it.
 - **Images:** uploaded straight from the browser to S3 with a presigned POST ([storage-and-images.md](storage-and-images.md)). Product images are compacted to the front on save.
 - **Settings:** the form edits only known fields and starts from the stored document, so fields it does not know (for example from a newer backend) are kept. The backend does not detect concurrent edits: it stores `config_version` but does not check it, so the last save wins.
-  - Known issue: the backend answers 409 when you switch on _unique product names_ while two products share a name. The settings page currently shows that 409 as "someone else changed the settings", which is misleading.
+  - The backend answers 409 when you switch on _unique product names_ while two products share a name. The settings page shows which name is duplicated and links to those products (`duplicateProductName()` in `settings-mapping.ts`).
 - **Unsaved changes:** the browser warns before you leave a page with unsaved changes.
 
 Mapping between API types and form values is in pure, unit-tested modules: `products/product-form-mapping.ts` and `settings/settings-mapping.ts`.

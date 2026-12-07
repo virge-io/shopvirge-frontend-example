@@ -1,4 +1,4 @@
-import type { LanguageSlot, ShopConfiguration } from '@shopvirge-ce/core';
+import { type LanguageSlot, ShopApiError, type ShopConfiguration } from '@shopvirge-ce/core';
 import type { ShopConfigForm } from '@shopvirge-ce/core/schemas';
 
 export const TOGGLES = [
@@ -165,4 +165,13 @@ export function fromConfigForm(
       ? { ...(original.shipping ?? {}), ...form.shipping }
       : original.shipping,
   } as ShopConfiguration;
+}
+
+/**
+ * The backend refuses to switch on unique product names (409) while two products share a name,
+ * and names the first duplicate in its message. Returns that name, or null for any other error.
+ */
+export function duplicateProductName(error: unknown): string | null {
+  if (!(error instanceof ShopApiError) || error.status !== 409) return null;
+  return /duplicate product name '(.+)'/.exec(error.message)?.[1] ?? null;
 }

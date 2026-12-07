@@ -399,9 +399,9 @@
     "sections": "Sections",
     "saved": "Settings saved",
     "invalid": "Some fields are not valid. Check the highlighted fields.",
-    "conflictTitle": "Someone else changed the settings",
-    "conflictDescription": "Reload to see the latest settings. Your unsaved changes will be lost.",
-    "reload": "Reload",
+    "duplicateNamesTitle": "Product names are not unique",
+    "duplicateNamesDescription": "Unique product names can only be switched on when every product has its own name. “{name}” is used by more than one product: rename them, then save again.",
+    "duplicateNamesShow": "Show these products",
     "section": {
       "general": {
         "title": "General",

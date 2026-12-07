@@ -1,4 +1,4 @@
-import type { Product, ShopConfiguration } from '@shopvirge-ce/core';
+import { type Product, ShopApiError, type ShopConfiguration } from '@shopvirge-ce/core';
 import { productFormSchema, shopConfigSchema } from '@shopvirge-ce/core/schemas';
 import { describe, expect, it } from 'vitest';
 
@@ -8,7 +8,11 @@ import {
   toProductForm,
   toProductInput,
 } from '../src/components/products/product-form-mapping';
-import { fromConfigForm, toConfigForm } from '../src/components/settings/settings-mapping';
+import {
+  duplicateProductName,
+  fromConfigForm,
+  toConfigForm,
+} from '../src/components/settings/settings-mapping';
 
 const product: Product = {
   id: 'p1',
@@ -136,5 +140,22 @@ describe('settings mapping', () => {
     form.languages.alt1 = null;
     const out = fromConfigForm(form, config);
     expect(out.languages.alt1).toEqual(config.languages.alt1);
+  });
+});
+
+describe('duplicateProductName', () => {
+  it('reads the duplicate name from the backend 409', () => {
+    const error = new ShopApiError(
+      "Cannot enable force_unique_product_names: duplicate product name 'Merino Tee' exists in this shop.",
+      409,
+    );
+    expect(duplicateProductName(error)).toBe('Merino Tee');
+  });
+
+  it('ignores other errors', () => {
+    expect(duplicateProductName(new ShopApiError('Conflict', 409))).toBeNull();
+    expect(duplicateProductName(new ShopApiError("duplicate product name 'x'", 400))).toBeNull();
+    expect(duplicateProductName(new Error('boom'))).toBeNull();
+    expect(duplicateProductName(null)).toBeNull();
   });
 });
