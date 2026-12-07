@@ -14,5 +14,9 @@ export async function signOutAction() {
 /** BF-13: switch the back-office UI language. */
 export async function setUiLocaleAction(locale: string) {
   if (!isUiLocale(locale)) return;
-  (await cookies()).set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+  (await cookies()).set(LOCALE_COOKIE, locale, {
+    path: '/',
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax',
+  });
 }

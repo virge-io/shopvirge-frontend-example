@@ -9,7 +9,11 @@ export function DebouncedInput({
   onValueChange,
   delay = 300,
   ...props
-}: Omit<ComponentProps<typeof Input>, 'value' | 'onChange'> & { value: string; onValueChange: (value: string) => void; delay?: number }) {
+}: Omit<ComponentProps<typeof Input>, 'value' | 'onChange'> & {
+  value: string;
+  onValueChange: (value: string) => void;
+  delay?: number;
+}) {
   const [draft, setDraft] = useState(value);
   const [synced, setSynced] = useState(value);
   if (value !== synced) {

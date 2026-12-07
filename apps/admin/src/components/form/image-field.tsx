@@ -48,7 +48,9 @@ export function ImageUpload({
       const { key } = await api.images.upload(file, name);
       onChange(key);
     } catch (err) {
-      toast.error(t('uploadFailed'), { description: err instanceof Error ? err.message : undefined });
+      toast.error(t('uploadFailed'), {
+        description: err instanceof Error ? err.message : undefined,
+      });
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';
@@ -62,7 +64,7 @@ export function ImageUpload({
       </span>
       <div
         className={cn(
-          'group relative flex items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted/30',
+          'group bg-muted/30 relative flex items-center justify-center overflow-hidden rounded-lg border border-dashed',
           aspect === 'square' ? 'aspect-square' : 'aspect-[3/1]',
         )}
         onDragOver={(e) => e.preventDefault()}
@@ -77,14 +79,32 @@ export function ImageUpload({
           <img src={imageUrl(value, { width: 400 })} alt="" className="size-full object-cover" />
         ) : null}
         {busy ? (
-          <Loader2 className="absolute size-6 animate-spin text-muted-foreground" />
+          <Loader2 className="text-muted-foreground absolute size-6 animate-spin" />
         ) : (
-          <div className={cn('absolute inset-0 flex items-center justify-center gap-1 bg-background/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100', !value && 'opacity-100 bg-transparent')}>
-            <Button type="button" size="sm" variant="secondary" onClick={() => input.current?.click()} aria-describedby={id}>
+          <div
+            className={cn(
+              'bg-background/70 absolute inset-0 flex items-center justify-center gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100',
+              !value && 'bg-transparent opacity-100',
+            )}
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => input.current?.click()}
+              aria-describedby={id}
+            >
               <ImagePlus /> {value ? t('replaceImage') : t('uploadImage')}
             </Button>
             {value ? (
-              <Button type="button" size="icon" variant="secondary" className="size-8" onClick={() => onChange(null)} aria-label={t('removeImage')}>
+              <Button
+                type="button"
+                size="icon"
+                variant="secondary"
+                className="size-8"
+                onClick={() => onChange(null)}
+                aria-label={t('removeImage')}
+              >
                 <Trash2 />
               </Button>
             ) : null}

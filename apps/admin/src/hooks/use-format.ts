@@ -8,10 +8,13 @@ export function useFormat() {
   const locale = useLocale();
   const format = useFormatter();
   return {
-    money: (amount: Money | null | undefined) => (amount === null || amount === undefined ? '—' : formatMoney(amount, locale)),
-    date: (iso: string | null | undefined) => (iso ? format.dateTime(new Date(iso), { dateStyle: 'medium' }) : '—'),
+    money: (amount: Money | null | undefined) =>
+      amount === null || amount === undefined ? '—' : formatMoney(amount, locale),
+    date: (iso: string | null | undefined) =>
+      iso ? format.dateTime(new Date(iso), { dateStyle: 'medium' }) : '—',
     dateTime: (iso: string | null | undefined) =>
       iso ? format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short' }) : '—',
-    relative: (iso: string | null | undefined) => (iso ? format.relativeTime(new Date(iso), new Date()) : '—'),
+    relative: (iso: string | null | undefined) =>
+      iso ? format.relativeTime(new Date(iso), new Date()) : '—',
   };
 }

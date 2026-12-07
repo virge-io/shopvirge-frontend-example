@@ -9,8 +9,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@shopvirge-ce/ui/components/dropdown-menu';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shopvirge-ce/ui/components/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@shopvirge-ce/ui/components/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@shopvirge-ce/ui/components/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@shopvirge-ce/ui/components/table';
 import { cn } from '@shopvirge-ce/ui/lib/utils';
 import {
   columnVisibilityFeature,
@@ -42,7 +55,12 @@ import type { ReactNode } from 'react';
 export const adminTableFeatures = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
-  sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic, datetime: sortFn_datetime, text: sortFn_text },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    basic: sortFn_basic,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
   rowPaginationFeature,
   paginatedRowModel: createPaginatedRowModel(),
   columnVisibilityFeature,
@@ -92,7 +110,11 @@ export function DataTable<T extends RowData>({
     data,
     columns,
     ...(getRowId ? { getRowId: (row: T) => getRowId(row) } : {}),
-    initialState: { sorting: initialSorting, columnVisibility: initialVisibility, pagination: { pageIndex: 0, pageSize } },
+    initialState: {
+      sorting: initialSorting,
+      columnVisibility: initialVisibility,
+      pagination: { pageIndex: 0, pageSize },
+    },
     autoResetPageIndex: true,
   });
   const { pageIndex, pageSize: size } = table.state.pagination;
@@ -140,12 +162,20 @@ export function DataTable<T extends RowData>({
                     <TableHead
                       key={header.id}
                       className={header.column.columnDef.meta?.className}
-                      aria-sort={header.column.getCanSort() ? (sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none') : undefined}
+                      aria-sort={
+                        header.column.getCanSort()
+                          ? sorted === 'asc'
+                            ? 'ascending'
+                            : sorted === 'desc'
+                              ? 'descending'
+                              : 'none'
+                          : undefined
+                      }
                     >
                       {header.isPlaceholder ? null : header.column.getCanSort() ? (
                         <button
                           type="button"
-                          className="-ms-2 inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-muted"
+                          className="hover:bg-muted -ms-2 inline-flex items-center gap-1 rounded px-2 py-1"
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           <table.FlexRender header={header} />
@@ -172,22 +202,37 @@ export function DataTable<T extends RowData>({
                 <TableRow
                   key={row.id}
                   className={cn(onRowClick && 'cursor-pointer')}
-                  onClick={onRowClick ? (e) => {
-                    // Let buttons, links and checkboxes inside the row do their own thing.
-                    if ((e.target as HTMLElement).closest('a,button,input,[role="checkbox"],[role="menuitem"]')) return;
-                    onRowClick(row.original);
-                  } : undefined}
+                  onClick={
+                    onRowClick
+                      ? (e) => {
+                          // Let buttons, links and checkboxes inside the row do their own thing.
+                          if (
+                            (e.target as HTMLElement).closest(
+                              'a,button,input,[role="checkbox"],[role="menuitem"]',
+                            )
+                          )
+                            return;
+                          onRowClick(row.original);
+                        }
+                      : undefined
+                  }
                 >
-                  {row.getAllCells().filter((c) => c.column.getIsVisible()).map((cell) => (
-                    <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
+                  {row
+                    .getAllCells()
+                    .filter((c) => c.column.getIsVisible())
+                    .map((cell) => (
+                      <TableCell key={cell.id} className={cell.column.columnDef.meta?.className}>
+                        <table.FlexRender cell={cell} />
+                      </TableCell>
+                    ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={columns.length}
+                  className="text-muted-foreground h-24 text-center"
+                >
                   {empty ?? t('noResults')}
                 </TableCell>
               </TableRow>
@@ -196,8 +241,14 @@ export function DataTable<T extends RowData>({
         </Table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-        <span>{t('count', { from: total ? pageIndex * size + 1 : 0, to: Math.min(total, (pageIndex + 1) * size), total })}</span>
+      <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-3 text-sm">
+        <span>
+          {t('count', {
+            from: total ? pageIndex * size + 1 : 0,
+            to: Math.min(total, (pageIndex + 1) * size),
+            total,
+          })}
+        </span>
         <div className="flex items-center gap-2">
           <Select value={String(size)} onValueChange={(v) => table.setPageSize(Number(v))}>
             <SelectTrigger size="sm" className="w-24" aria-label={t('pageSize')}>
@@ -211,13 +262,27 @@ export function DataTable<T extends RowData>({
               ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="icon" className="size-8" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} aria-label={t('previous')}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-8"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+            aria-label={t('previous')}
+          >
             <ChevronLeft className="rtl:rotate-180" />
           </Button>
           <span className="tabular-nums">
             {t('page', { page: pageIndex + 1, pages: Math.max(1, table.getPageCount()) })}
           </span>
-          <Button variant="outline" size="icon" className="size-8" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} aria-label={t('next')}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-8"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+            aria-label={t('next')}
+          >
             <ChevronRight className="rtl:rotate-180" />
           </Button>
         </div>

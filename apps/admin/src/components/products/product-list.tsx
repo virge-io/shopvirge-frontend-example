@@ -4,7 +4,13 @@ import { TAX_CATEGORIES, withVat, type Product } from '@shopvirge-ce/core';
 import { Badge } from '@shopvirge-ce/ui/components/badge';
 import { Button } from '@shopvirge-ce/ui/components/button';
 import { Input } from '@shopvirge-ce/ui/components/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shopvirge-ce/ui/components/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@shopvirge-ce/ui/components/select';
 import { ImageOff, Plus, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -55,10 +61,14 @@ export function ProductList() {
           const key = row.original.images.find(Boolean);
           return key ? (
             // eslint-disable-next-line @next/next/no-img-element -- images come from the shop's own image host
-            <img src={imageUrl(key, { width: 80, height: 80 })} alt="" className="size-10 rounded object-cover" />
+            <img
+              src={imageUrl(key, { width: 80, height: 80 })}
+              alt=""
+              className="size-10 rounded object-cover"
+            />
           ) : (
-            <span className="flex size-10 items-center justify-center rounded bg-muted">
-              <ImageOff className="size-4 text-muted-foreground" />
+            <span className="bg-muted flex size-10 items-center justify-center rounded">
+              <ImageOff className="text-muted-foreground size-4" />
             </span>
           );
         },
@@ -74,7 +84,9 @@ export function ProductList() {
             <Link href={`/products/${row.original.id}`} className="font-medium hover:underline">
               {row.original.name.main}
             </Link>
-            <p className="font-mono text-xs text-muted-foreground">{row.original.sku ?? row.original.shortId ?? ''}</p>
+            <p className="text-muted-foreground font-mono text-xs">
+              {row.original.sku ?? row.original.shortId ?? ''}
+            </p>
           </div>
         ),
       },
@@ -89,7 +101,9 @@ export function ProductList() {
         accessorFn: (p) => p.priceExVat ?? -1,
         header: t('priceExVat'),
         meta: { label: t('priceExVat'), className: 'text-end' },
-        cell: ({ row }) => <span className="tabular-nums">{fmt.money(row.original.priceExVat)}</span>,
+        cell: ({ row }) => (
+          <span className="tabular-nums">{fmt.money(row.original.priceExVat)}</span>
+        ),
       },
       {
         id: 'priceIncl',
@@ -99,7 +113,13 @@ export function ProductList() {
         cell: ({ row }) => {
           const p = row.original;
           const rate = shop.data?.vatRates[p.taxCategory];
-          return <span className="tabular-nums">{p.priceExVat === null || rate === undefined ? '—' : fmt.money(withVat(p.priceExVat, rate))}</span>;
+          return (
+            <span className="tabular-nums">
+              {p.priceExVat === null || rate === undefined
+                ? '—'
+                : fmt.money(withVat(p.priceExVat, rate))}
+            </span>
+          );
         },
       },
       {
@@ -116,7 +136,11 @@ export function ProductList() {
         meta: { label: t('stock'), className: 'text-end' },
         cell: ({ row }) => {
           const s = row.original.stock;
-          return s === null ? '—' : <span className={s === 0 ? 'text-destructive tabular-nums' : 'tabular-nums'}>{s}</span>;
+          return s === null ? (
+            '—'
+          ) : (
+            <span className={s === 0 ? 'text-destructive tabular-nums' : 'tabular-nums'}>{s}</span>
+          );
         },
       },
       {
@@ -136,7 +160,11 @@ export function ProductList() {
         accessorFn: (p) => p.modifiedAt ?? '',
         header: t('modified'),
         meta: { label: t('modified') },
-        cell: ({ row }) => <span className="whitespace-nowrap text-muted-foreground">{fmt.date(row.original.modifiedAt)}</span>,
+        cell: ({ row }) => (
+          <span className="text-muted-foreground whitespace-nowrap">
+            {fmt.date(row.original.modifiedAt)}
+          </span>
+        ),
       },
     ],
     [t, tTax, fmt, imageUrl, categoryName, shop.data],
@@ -155,7 +183,9 @@ export function ProductList() {
         }
       />
       <PageBody>
-        {products.error ? <ErrorState error={products.error} onRetry={() => products.refetch()} /> : null}
+        {products.error ? (
+          <ErrorState error={products.error} onRetry={() => products.refetch()} />
+        ) : null}
         {products.isPending ? (
           <LoadingRows />
         ) : products.data && products.data.length === 0 && !filtered ? (
@@ -180,11 +210,26 @@ export function ProductList() {
             toolbar={
               <>
                 <div className="relative w-full sm:w-64">
-                  <Search className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <DebouncedInput className="ps-8" placeholder={t('searchPlaceholder')} aria-label={t('search')} value={filters.q} onValueChange={setQ} />
+                  <Search className="text-muted-foreground absolute start-2.5 top-1/2 size-4 -translate-y-1/2" />
+                  <DebouncedInput
+                    className="ps-8"
+                    placeholder={t('searchPlaceholder')}
+                    aria-label={t('search')}
+                    value={filters.q}
+                    onValueChange={setQ}
+                  />
                 </div>
-                <DebouncedInput className="w-full sm:w-40" placeholder={t('idOrSku')} aria-label={t('idOrSku')} value={filters.sku} onValueChange={setSku} />
-                <Select value={filters.category ?? ALL} onValueChange={(v) => void setFilters({ category: v === ALL ? null : v })}>
+                <DebouncedInput
+                  className="w-full sm:w-40"
+                  placeholder={t('idOrSku')}
+                  aria-label={t('idOrSku')}
+                  value={filters.sku}
+                  onValueChange={setSku}
+                />
+                <Select
+                  value={filters.category ?? ALL}
+                  onValueChange={(v) => void setFilters({ category: v === ALL ? null : v })}
+                >
                   <SelectTrigger className="w-full sm:w-44" aria-label={t('category')}>
                     <SelectValue />
                   </SelectTrigger>
@@ -197,7 +242,14 @@ export function ProductList() {
                     ))}
                   </SelectContent>
                 </Select>
-                <Select value={filters.tax ?? ALL} onValueChange={(v) => void setFilters({ tax: v === ALL ? null : (v as (typeof TAX_CATEGORIES)[number]) })}>
+                <Select
+                  value={filters.tax ?? ALL}
+                  onValueChange={(v) =>
+                    void setFilters({
+                      tax: v === ALL ? null : (v as (typeof TAX_CATEGORIES)[number]),
+                    })
+                  }
+                >
                   <SelectTrigger className="w-full sm:w-40" aria-label={t('taxCategory')}>
                     <SelectValue />
                   </SelectTrigger>
@@ -215,7 +267,12 @@ export function ProductList() {
                   type="number"
                   from={filters.priceMin === null ? '' : String(filters.priceMin)}
                   to={filters.priceMax === null ? '' : String(filters.priceMax)}
-                  onChange={(from, to) => void setFilters({ priceMin: from === '' ? null : Number(from), priceMax: to === '' ? null : Number(to) })}
+                  onChange={(from, to) =>
+                    void setFilters({
+                      priceMin: from === '' ? null : Number(from),
+                      priceMax: to === '' ? null : Number(to),
+                    })
+                  }
                 />
                 <RangeFilter
                   label={t('modifiedRange')}
@@ -255,9 +312,25 @@ function RangeFilter({
   return (
     <fieldset className="flex items-center gap-1">
       <legend className="sr-only">{label}</legend>
-      <Input type={type} min={type === 'number' ? 0 : undefined} className="h-9 w-28" placeholder={type === 'number' ? t('min') : undefined} aria-label={`${label}: ${t('from')}`} value={from} onChange={(e) => onChange(e.target.value, to)} />
+      <Input
+        type={type}
+        min={type === 'number' ? 0 : undefined}
+        className="h-9 w-28"
+        placeholder={type === 'number' ? t('min') : undefined}
+        aria-label={`${label}: ${t('from')}`}
+        value={from}
+        onChange={(e) => onChange(e.target.value, to)}
+      />
       <span className="text-muted-foreground">–</span>
-      <Input type={type} min={type === 'number' ? 0 : undefined} className="h-9 w-28" placeholder={type === 'number' ? t('max') : undefined} aria-label={`${label}: ${t('to')}`} value={to} onChange={(e) => onChange(from, e.target.value)} />
+      <Input
+        type={type}
+        min={type === 'number' ? 0 : undefined}
+        className="h-9 w-28"
+        placeholder={type === 'number' ? t('max') : undefined}
+        aria-label={`${label}: ${t('to')}`}
+        value={to}
+        onChange={(e) => onChange(from, e.target.value)}
+      />
     </fieldset>
   );
 }

@@ -10,7 +10,10 @@ import { getLocaleContext } from '@/lib/shop';
 // Search, filters, sort and page come from the URL; the catalogue data itself stays cached (unstable_cache).
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params, searchParams }: PageProps<'/[locale]/products'>): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/products'>): Promise<Metadata> {
   const { locale } = await params;
   const { q, tag, attr, page } = await loadCatalogSearchParams(searchParams);
   const { settings } = await getLocaleContext(locale);
@@ -27,7 +30,10 @@ export async function generateMetadata({ params, searchParams }: PageProps<'/[lo
   });
 }
 
-export default async function ProductsPage({ params, searchParams }: PageProps<'/[locale]/products'>) {
+export default async function ProductsPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/products'>) {
   const { locale } = await params;
   setRequestLocale(locale);
   const [ctx, state, t] = await Promise.all([
@@ -35,5 +41,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<'
     loadCatalogSearchParams(searchParams),
     getTranslations('catalog'),
   ]);
-  return <CatalogView ctx={ctx} state={state} basePath={routes.products(locale)} title={t('title')} />;
+  return (
+    <CatalogView ctx={ctx} state={state} basePath={routes.products(locale)} title={t('title')} />
+  );
 }

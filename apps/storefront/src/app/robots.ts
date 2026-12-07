@@ -4,7 +4,9 @@ import { absoluteUrl } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/*/cart', '/*/checkout/', '/*/order/', '/api/'] }],
+    rules: [
+      { userAgent: '*', allow: '/', disallow: ['/*/cart', '/*/checkout/', '/*/order/', '/api/'] },
+    ],
     sitemap: absoluteUrl('/sitemap.xml'),
   };
 }

@@ -1,6 +1,12 @@
 'use client';
 
-import { round2, withoutVat, withVat, type LanguageSlot, type ShopLanguage } from '@shopvirge-ce/core';
+import {
+  round2,
+  withoutVat,
+  withVat,
+  type LanguageSlot,
+  type ShopLanguage,
+} from '@shopvirge-ce/core';
 import {
   FormControl,
   FormDescription,
@@ -10,7 +16,13 @@ import {
   useFormField,
 } from '@shopvirge-ce/ui/components/form';
 import { Input } from '@shopvirge-ce/ui/components/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shopvirge-ce/ui/components/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@shopvirge-ce/ui/components/select';
 import { Switch } from '@shopvirge-ce/ui/components/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shopvirge-ce/ui/components/tabs';
 import { Textarea } from '@shopvirge-ce/ui/components/textarea';
@@ -27,7 +39,11 @@ export function FieldMessage({ className }: { className?: string }) {
   const message = String(error.message);
   const text = message.startsWith('validation.') ? t(message as 'validation.required') : message;
   return (
-    <p id={formMessageId} data-slot="form-message" className={cn('text-sm text-destructive', className)}>
+    <p
+      id={formMessageId}
+      data-slot="form-message"
+      className={cn('text-destructive text-sm', className)}
+    >
       {text}
     </p>
   );
@@ -47,7 +63,12 @@ export function TextField<T extends FieldValues>({
   className,
   multiline,
   ...input
-}: BaseProps<T> & { multiline?: boolean | number; placeholder?: string; type?: string; autoFocus?: boolean }) {
+}: BaseProps<T> & {
+  multiline?: boolean | number;
+  placeholder?: string;
+  type?: string;
+  autoFocus?: boolean;
+}) {
   const { control } = useFormContext<T>();
   return (
     <FormField
@@ -58,7 +79,12 @@ export function TextField<T extends FieldValues>({
           <FormLabel>{label}</FormLabel>
           <FormControl>
             {multiline ? (
-              <Textarea rows={typeof multiline === 'number' ? multiline : 4} {...field} value={field.value ?? ''} {...input} />
+              <Textarea
+                rows={typeof multiline === 'number' ? multiline : 4}
+                {...field}
+                value={field.value ?? ''}
+                {...input}
+              />
             ) : (
               <Input {...field} value={field.value ?? ''} {...input} />
             )}
@@ -107,7 +133,9 @@ export function NumberField<T extends FieldValues>({
                 ref={field.ref}
               />
             </FormControl>
-            {suffix ? <span className="shrink-0 text-sm text-muted-foreground">{suffix}</span> : null}
+            {suffix ? (
+              <span className="text-muted-foreground shrink-0 text-sm">{suffix}</span>
+            ) : null}
           </div>
           {description ? <FormDescription>{description}</FormDescription> : null}
           <FieldMessage />
@@ -137,7 +165,10 @@ export function PriceField<T extends FieldValues>({
       name={name}
       render={({ field }) => {
         const exVat = field.value as number | null;
-        const shown = exVat === null || exVat === undefined ? '' : String(inclVat ? withVat(exVat, vatRate) : exVat);
+        const shown =
+          exVat === null || exVat === undefined
+            ? ''
+            : String(inclVat ? withVat(exVat, vatRate) : exVat);
         return (
           <FormItem className={className}>
             <FormLabel>{label}</FormLabel>
@@ -173,14 +204,21 @@ export function PriceField<T extends FieldValues>({
   );
 }
 
-export function SwitchField<T extends FieldValues>({ name, label, description, className }: BaseProps<T>) {
+export function SwitchField<T extends FieldValues>({
+  name,
+  label,
+  description,
+  className,
+}: BaseProps<T>) {
   const { control } = useFormContext<T>();
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
-        <FormItem className={cn('flex items-center justify-between gap-4 rounded-lg border p-3', className)}>
+        <FormItem
+          className={cn('flex items-center justify-between gap-4 rounded-lg border p-3', className)}
+        >
           <div className="space-y-0.5">
             <FormLabel>{label}</FormLabel>
             {description ? <FormDescription>{description}</FormDescription> : null}
@@ -202,7 +240,11 @@ export function SelectField<T extends FieldValues>({
   options,
   placeholder,
   nullable,
-}: BaseProps<T> & { options: { value: string; label: ReactNode }[]; placeholder?: string; nullable?: string }) {
+}: BaseProps<T> & {
+  options: { value: string; label: ReactNode }[];
+  placeholder?: string;
+  nullable?: string;
+}) {
   const { control } = useFormContext<T>();
   const NONE = '__none__';
   return (
@@ -247,7 +289,12 @@ export function TranslationFields<T extends FieldValues>({
   fields,
 }: {
   languages: ShopLanguage[];
-  fields: { name: string; label: ReactNode; multiline?: boolean | number; description?: ReactNode }[];
+  fields: {
+    name: string;
+    label: ReactNode;
+    multiline?: boolean | number;
+    description?: ReactNode;
+  }[];
 }) {
   const t = useTranslations('form');
   const { formState } = useFormContext<T>();
@@ -260,7 +307,13 @@ export function TranslationFields<T extends FieldValues>({
     return (
       <div className="space-y-4">
         {fields.map((f) => (
-          <TextField<T> key={f.name} name={`${f.name}.main` as FieldPath<T>} label={f.label} multiline={f.multiline} description={f.description} />
+          <TextField<T>
+            key={f.name}
+            name={`${f.name}.main` as FieldPath<T>}
+            label={f.label}
+            multiline={f.multiline}
+            description={f.description}
+          />
         ))}
       </div>
     );
@@ -269,17 +322,36 @@ export function TranslationFields<T extends FieldValues>({
     <Tabs defaultValue="main">
       <TabsList>
         {languages.map((l) => (
-          <TabsTrigger key={l.slot} value={l.slot} className={cn(hasError(l.slot) && 'text-destructive')}>
+          <TabsTrigger
+            key={l.slot}
+            value={l.slot}
+            className={cn(hasError(l.slot) && 'text-destructive')}
+          >
             {l.name}
-            {l.slot === 'main' ? <span className="text-xs text-muted-foreground">({t('mainLanguage')})</span> : null}
+            {l.slot === 'main' ? (
+              <span className="text-muted-foreground text-xs">({t('mainLanguage')})</span>
+            ) : null}
           </TabsTrigger>
         ))}
       </TabsList>
       {languages.map((l) => (
-        <TabsContent key={l.slot} value={l.slot} forceMount className="space-y-4 pt-2 data-[state=inactive]:hidden">
-          {l.slot !== 'main' ? <p className="text-sm text-muted-foreground">{t('fallbackHint')}</p> : null}
+        <TabsContent
+          key={l.slot}
+          value={l.slot}
+          forceMount
+          className="space-y-4 pt-2 data-[state=inactive]:hidden"
+        >
+          {l.slot !== 'main' ? (
+            <p className="text-muted-foreground text-sm">{t('fallbackHint')}</p>
+          ) : null}
           {fields.map((f) => (
-            <TextField<T> key={f.name} name={`${f.name}.${l.slot}` as FieldPath<T>} label={f.label} multiline={f.multiline} description={f.description} />
+            <TextField<T>
+              key={f.name}
+              name={`${f.name}.${l.slot}` as FieldPath<T>}
+              label={f.label}
+              multiline={f.multiline}
+              description={f.description}
+            />
           ))}
         </TabsContent>
       ))}

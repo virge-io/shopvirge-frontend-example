@@ -29,12 +29,28 @@ function useStripeAppearance(): Appearance {
     const v = (name: string) => css.getPropertyValue(name).trim();
     return {
       theme: resolvedTheme === 'dark' ? 'night' : 'stripe',
-      variables: { colorPrimary: v('--primary') || undefined, borderRadius: v('--radius') || undefined, fontFamily: v('--font-sans') || undefined },
+      variables: {
+        colorPrimary: v('--primary') || undefined,
+        borderRadius: v('--radius') || undefined,
+        fontFamily: v('--font-sans') || undefined,
+      },
     };
   }, [resolvedTheme]);
 }
 
-function Form({ amount, locale, orderId, returnUrl, cartUrl }: { amount: number; locale: string; orderId: string; returnUrl: string; cartUrl: string }) {
+function Form({
+  amount,
+  locale,
+  orderId,
+  returnUrl,
+  cartUrl,
+}: {
+  amount: number;
+  locale: string;
+  orderId: string;
+  returnUrl: string;
+  cartUrl: string;
+}) {
   const t = useTranslations('checkout');
   const tc = useTranslations('common');
   const stripe = useStripe();
@@ -48,7 +64,10 @@ function Form({ amount, locale, orderId, returnUrl, cartUrl }: { amount: number;
     if (!stripe || !elements) return;
     setSubmitting(true);
     setError(null);
-    const { error: stripeError } = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl } });
+    const { error: stripeError } = await stripe.confirmPayment({
+      elements,
+      confirmParams: { return_url: returnUrl },
+    });
     // Only reached on immediate errors; on success Stripe redirects to return_url.
     setError(stripeError.message ?? t('failed'));
     setSubmitting(false);
@@ -62,9 +81,15 @@ function Form({ amount, locale, orderId, returnUrl, cartUrl }: { amount: number;
   return (
     <form onSubmit={submit} className="space-y-4">
       <PaymentElement options={{ layout: 'tabs' }} />
-      {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
+      {error ? (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : null}
       <div className="flex gap-2">
-        <Button type="button" variant="outline" onClick={cancel} disabled={submitting}>{tc('cancel')}</Button>
+        <Button type="button" variant="outline" onClick={cancel} disabled={submitting}>
+          {tc('cancel')}
+        </Button>
         <Button type="submit" className="flex-1" size="lg" disabled={!stripe || submitting}>
           {submitting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
           {submitting ? t('processing') : t('pay', { amount: formatMoney(amount, locale) })}
@@ -99,10 +124,18 @@ export function PaymentForm(props: {
     };
   }, [props.orderId, t]);
 
-  if (error) return <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>;
+  if (error)
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    );
   if (!clientSecret) return <Skeleton className="h-64 w-full" />;
   return (
-    <Elements stripe={getStripe(props.publishableKey)} options={{ clientSecret, appearance, locale: props.locale as 'auto' }}>
+    <Elements
+      stripe={getStripe(props.publishableKey)}
+      options={{ clientSecret, appearance, locale: props.locale as 'auto' }}
+    >
       <Form {...props} />
     </Elements>
   );

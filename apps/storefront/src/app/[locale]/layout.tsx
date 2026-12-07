@@ -34,13 +34,21 @@ export const viewport: Viewport = {
   ],
 };
 
-export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'> & { children: ReactNode }) {
+export default async function LocaleLayout({
+  children,
+  params,
+}: LayoutProps<'/[locale]'> & { children: ReactNode }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const ctx = await getLocaleContext(locale);
   const theme = env.theme;
   return (
-    <html lang={locale} dir={textDirection(locale)} data-theme={theme === 'default' ? undefined : theme} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={textDirection(locale)}
+      data-theme={theme === 'default' ? undefined : theme}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
           <Providers>

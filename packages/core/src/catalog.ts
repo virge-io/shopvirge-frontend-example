@@ -11,11 +11,7 @@ export const CATALOG_SORTS: readonly CatalogSort[] = [
   'newest',
 ] as const;
 
-const normalize = (s: string) =>
-  s
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const normalize = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Search relevance: SKU > name > category > tags > descriptions. 0 = no match. */
 export function searchScore(product: CatalogProduct, q: string): number {
@@ -39,7 +35,11 @@ export function searchScore(product: CatalogProduct, q: string): number {
 const byName = (a: CatalogProduct, b: CatalogProduct) => a.name.localeCompare(b.name);
 const priceOf = (p: CatalogProduct) => p.price ?? Number.POSITIVE_INFINITY;
 
-function sortProducts(items: CatalogProduct[], sort: CatalogSort, scores: Map<string, number>): CatalogProduct[] {
+function sortProducts(
+  items: CatalogProduct[],
+  sort: CatalogSort,
+  scores: Map<string, number>,
+): CatalogProduct[] {
   const sorted = [...items];
   switch (sort) {
     case 'name-asc':
@@ -60,13 +60,17 @@ function sortProducts(items: CatalogProduct[], sort: CatalogSort, scores: Map<st
     case 'relevance':
     default:
       return sorted.sort(
-        (a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) || a.orderNumber - b.orderNumber,
+        (a, b) =>
+          (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) || a.orderNumber - b.orderNumber,
       );
   }
 }
 
 /** Applies search, filters, sorting and pagination to a localized catalogue. Pure and deterministic. */
-export function queryCatalog(products: readonly CatalogProduct[], query: CatalogQuery = {}): Page<CatalogProduct> {
+export function queryCatalog(
+  products: readonly CatalogProduct[],
+  query: CatalogQuery = {},
+): Page<CatalogProduct> {
   const { q, categoryIds, tags, attributeOptionIds, sort = 'relevance' } = query;
   const pageSize = Math.max(1, query.pageSize ?? DEFAULT_PAGE_SIZE);
   const scores = new Map<string, number>();
@@ -77,7 +81,10 @@ export function queryCatalog(products: readonly CatalogProduct[], query: Catalog
       const slugs = p.tags.map(slugify);
       if (!tags.every((t) => slugs.includes(slugify(t)) || p.tagIds.includes(t))) return false;
     }
-    if (attributeOptionIds?.length && !attributeOptionIds.every((o) => p.attributeOptionIds.includes(o)))
+    if (
+      attributeOptionIds?.length &&
+      !attributeOptionIds.every((o) => p.attributeOptionIds.includes(o))
+    )
       return false;
     if (q) {
       const score = searchScore(p, q);
@@ -91,11 +98,19 @@ export function queryCatalog(products: readonly CatalogProduct[], query: Catalog
   const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
   const page = Math.min(Math.max(1, query.page ?? 1), pageCount);
   const start = (page - 1) * pageSize;
-  return { items: sorted.slice(start, start + pageSize), total: sorted.length, page, pageSize, pageCount };
+  return {
+    items: sorted.slice(start, start + pageSize),
+    total: sorted.length,
+    page,
+    pageSize,
+    pageCount,
+  };
 }
 
 /** Distinct tags present in a set of products, with counts. `value` is the slug used in URLs (`?tag=eco`). */
-export function tagFacet(products: readonly CatalogProduct[]): { value: string; label: string; count: number }[] {
+export function tagFacet(
+  products: readonly CatalogProduct[],
+): { value: string; label: string; count: number }[] {
   const tags = new Map<string, { value: string; label: string; count: number }>();
   for (const p of products) {
     for (const label of p.tags) {

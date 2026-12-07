@@ -13,7 +13,9 @@ export const LANGUAGE_SLOTS: readonly LanguageSlot[] = ['main', 'alt1', 'alt2'] 
 export type Locale = string;
 
 /** A text value per language slot. `main` is always present. */
-export type Translations = { main: string } & Partial<Record<Exclude<LanguageSlot, 'main'>, string>>;
+export type Translations = { main: string } & Partial<
+  Record<Exclude<LanguageSlot, 'main'>, string>
+>;
 
 export interface ShopLanguage {
   slot: LanguageSlot;
@@ -23,12 +25,7 @@ export interface ShopLanguage {
 }
 
 export type TaxCategory =
-  | 'vat_standard'
-  | 'vat_lower_1'
-  | 'vat_lower_2'
-  | 'vat_lower_3'
-  | 'vat_special'
-  | 'vat_zero';
+  'vat_standard' | 'vat_lower_1' | 'vat_lower_2' | 'vat_lower_3' | 'vat_special' | 'vat_zero';
 export const TAX_CATEGORIES: readonly TaxCategory[] = [
   'vat_standard',
   'vat_lower_1',
@@ -107,7 +104,8 @@ export interface CatalogFacet {
   options: CatalogFacetOption[];
 }
 
-export type CatalogSort = 'relevance' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'newest';
+export type CatalogSort =
+  'relevance' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'newest';
 
 export interface CatalogQuery {
   q?: string;
@@ -230,7 +228,8 @@ export interface OrderQuote {
   total: Money;
 }
 
-export type RevisionAction = 'create' | 'update' | 'delete' | 'restore' | 'baseline' | (string & {});
+export type RevisionAction =
+  'create' | 'update' | 'delete' | 'restore' | 'baseline' | (string & {});
 export type RevisionEntityType = 'product' | 'category' | 'tag' | 'attribute';
 
 export interface Revision {

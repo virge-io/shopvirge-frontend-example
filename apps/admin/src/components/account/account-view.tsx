@@ -2,7 +2,13 @@
 
 import { UI_LOCALES, type UiLocale } from '@shopvirge-ce/i18n';
 import { Button } from '@shopvirge-ce/ui/components/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shopvirge-ce/ui/components/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@shopvirge-ce/ui/components/card';
 import { Label } from '@shopvirge-ce/ui/components/label';
 import { RadioGroup, RadioGroupItem } from '@shopvirge-ce/ui/components/radio-group';
 import { LogOut } from 'lucide-react';
@@ -50,7 +56,12 @@ export function AccountView() {
           <CardContent className="space-y-6">
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">{t('language')}</legend>
-              <RadioGroup value={locale} onValueChange={(v) => startTransition(() => setUiLocaleAction(v as UiLocale))} disabled={pending} className="flex gap-6">
+              <RadioGroup
+                value={locale}
+                onValueChange={(v) => startTransition(() => setUiLocaleAction(v as UiLocale))}
+                disabled={pending}
+                className="flex gap-6"
+              >
                 {UI_LOCALES.map((l) => (
                   <div key={l} className="flex items-center gap-2">
                     <RadioGroupItem value={l} id={`locale-${l}`} />

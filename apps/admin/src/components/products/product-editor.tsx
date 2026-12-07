@@ -3,8 +3,20 @@
 import { slugify, TAX_CATEGORIES, translate } from '@shopvirge-ce/core';
 import { productFormSchema, type ProductForm } from '@shopvirge-ce/core/schemas';
 import { Button } from '@shopvirge-ce/ui/components/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shopvirge-ce/ui/components/card';
-import { Form, FormControl, FormField, FormItem, FormLabel } from '@shopvirge-ce/ui/components/form';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@shopvirge-ce/ui/components/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+} from '@shopvirge-ce/ui/components/form';
 import { Input } from '@shopvirge-ce/ui/components/input';
 import { Label } from '@shopvirge-ce/ui/components/label';
 import { Switch } from '@shopvirge-ce/ui/components/switch';
@@ -21,19 +33,42 @@ import type { z } from 'zod';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { PageBody, PageHeader } from '@/components/common/page';
 import { ErrorState, LoadingRows } from '@/components/common/query-state';
-import { FieldMessage, NumberField, PriceField, SelectField, SwitchField, TextField, TranslationFields } from '@/components/form/fields';
+import {
+  FieldMessage,
+  NumberField,
+  PriceField,
+  SelectField,
+  SwitchField,
+  TextField,
+  TranslationFields,
+} from '@/components/form/fields';
 import { ImageUpload } from '@/components/form/image-field';
 import { RevisionHistory } from '@/components/revisions/revision-history';
-import { qk, useAdminMutation, useAttributes, useCategories, useProduct, useShop, useShopLanguages, useTags } from '@/hooks/queries';
+import {
+  qk,
+  useAdminMutation,
+  useAttributes,
+  useCategories,
+  useProduct,
+  useShop,
+  useShopLanguages,
+  useTags,
+} from '@/hooks/queries';
 import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes';
 import { useAdmin } from '@/lib/admin-context';
 
-import { emptyProductForm, IMAGE_SLOTS, toProductForm, toProductInput } from './product-form-mapping';
+import {
+  emptyProductForm,
+  IMAGE_SLOTS,
+  toProductForm,
+  toProductInput,
+} from './product-form-mapping';
 
 type FormInput = z.input<typeof productFormSchema>;
 
 /** Selected tags/options must stand out clearly, not only as a faint background. */
-const SELECTED = 'data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
+const SELECTED =
+  'data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
 
 export function ProductEditor({ productId }: { productId: string | null }) {
   const t = useTranslations('products');
@@ -62,10 +97,25 @@ export function ProductEditor({ productId }: { productId: string | null }) {
   const initial = existing.data
     ? toProductForm(existing.data.product, existing.data.tagIds, existing.data.attributeOptionIds)
     : emptyProductForm();
-  return <ProductFormView key={productId ?? 'new'} productId={productId} initial={initial} shortId={existing.data?.product.shortId ?? null} />;
+  return (
+    <ProductFormView
+      key={productId ?? 'new'}
+      productId={productId}
+      initial={initial}
+      shortId={existing.data?.product.shortId ?? null}
+    />
+  );
 }
 
-function ProductFormView({ productId, initial, shortId }: { productId: string | null; initial: ProductForm; shortId: string | null }) {
+function ProductFormView({
+  productId,
+  initial,
+  shortId,
+}: {
+  productId: string | null;
+  initial: ProductForm;
+  shortId: string | null;
+}) {
   const t = useTranslations('products');
   const tTax = useTranslations('tax');
   const tc = useTranslations('common');
@@ -76,21 +126,31 @@ function ProductFormView({ productId, initial, shortId }: { productId: string | 
   const categories = useCategories();
   const [inclVat, setInclVat] = useState(false);
 
-  const form = useForm<FormInput, unknown, ProductForm>({ resolver: zodResolver(productFormSchema), defaultValues: initial });
+  const form = useForm<FormInput, unknown, ProductForm>({
+    resolver: zodResolver(productFormSchema),
+    defaultValues: initial,
+  });
   const { isDirty } = form.formState;
   useUnsavedChangesWarning(isDirty);
   useEffect(() => form.reset(initial), [initial, form]);
 
-  const taxCategory = useWatch({ control: form.control, name: 'taxCategory' }) as ProductForm['taxCategory'];
+  const taxCategory = useWatch({
+    control: form.control,
+    name: 'taxCategory',
+  }) as ProductForm['taxCategory'];
   const productName = useWatch({ control: form.control, name: 'name.main' });
-  const vatRate = shop.data?.vatRates[taxCategory as keyof NonNullable<typeof shop.data>['vatRates']] ?? 0;
+  const vatRate =
+    shop.data?.vatRates[taxCategory as keyof NonNullable<typeof shop.data>['vatRates']] ?? 0;
 
   const save = useAdminMutation({
     mutationFn: async (values: ProductForm) => {
       const input = toProductInput(values);
       const id = productId ?? (await api.products.create(input));
       if (productId) await api.products.update(id, input);
-      await Promise.all([api.products.setTags(id, values.tagIds), api.products.setAttributeOptions(id, values.attributeOptionIds)]);
+      await Promise.all([
+        api.products.setTags(id, values.tagIds),
+        api.products.setAttributeOptions(id, values.attributeOptionIds),
+      ]);
       return id;
     },
     invalidate: [qk.allProducts, qk.allRevisions, ...(productId ? [qk.product(productId)] : [])],
@@ -112,7 +172,10 @@ function ProductFormView({ productId, initial, shortId }: { productId: string | 
 
   // Same handle as the storefront (SKU, else short id, else id); the storefront redirects to the canonical slug.
   const handle = initial.sku || shortId || productId;
-  const shopLink = productId && handle ? `${storefrontUrl}/${languages[0]?.locale ?? 'en'}/p/${encodeURIComponent(handle)}/${slugify(initial.name.main) || 'product'}` : null;
+  const shopLink =
+    productId && handle
+      ? `${storefrontUrl}/${languages[0]?.locale ?? 'en'}/p/${encodeURIComponent(handle)}/${slugify(initial.name.main) || 'product'}`
+      : null;
 
   return (
     <Form {...form}>
@@ -141,8 +204,13 @@ function ProductFormView({ productId, initial, shortId }: { productId: string | 
                   onConfirm={() => remove.mutate(undefined)}
                 />
               ) : null}
-              <Button type="submit" size="sm" disabled={save.isPending || (!isDirty && Boolean(productId))}>
-                {save.isPending ? <Loader2 className="animate-spin" /> : <Save />} {save.isPending ? tc('saving') : tc('save')}
+              <Button
+                type="submit"
+                size="sm"
+                disabled={save.isPending || (!isDirty && Boolean(productId))}
+              >
+                {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}{' '}
+                {save.isPending ? tc('saving') : tc('save')}
               </Button>
             </>
           }
@@ -160,7 +228,12 @@ function ProductFormView({ productId, initial, shortId }: { productId: string | 
                     fields={[
                       { name: 'name', label: t('name') },
                       { name: 'descriptionShort', label: t('descriptionShort'), multiline: 2 },
-                      { name: 'description', label: t('description'), multiline: 8, description: t('markdownHint') },
+                      {
+                        name: 'description',
+                        label: t('description'),
+                        multiline: 8,
+                        description: t('markdownHint'),
+                      },
                     ]}
                   />
                 </CardContent>
@@ -212,12 +285,36 @@ function ProductFormView({ productId, initial, shortId }: { productId: string | 
                       label: shop.data ? `${tTax(c)} (${shop.data.vatRates[c]}%)` : tTax(c),
                     }))}
                   />
-                  <PriceField<FormInput> name="priceExVat" label={t('price')} vatRate={vatRate} inclVat={inclVat} />
-                  <PriceField<FormInput> name="recurringMonthlyExVat" label={t('recurringMonthly')} vatRate={vatRate} inclVat={inclVat} />
-                  <PriceField<FormInput> name="recurringYearlyExVat" label={t('recurringYearly')} vatRate={vatRate} inclVat={inclVat} />
-                  <PriceField<FormInput> name="discountedPriceExVat" label={t('discountedPrice')} vatRate={vatRate} inclVat={inclVat} />
+                  <PriceField<FormInput>
+                    name="priceExVat"
+                    label={t('price')}
+                    vatRate={vatRate}
+                    inclVat={inclVat}
+                  />
+                  <PriceField<FormInput>
+                    name="recurringMonthlyExVat"
+                    label={t('recurringMonthly')}
+                    vatRate={vatRate}
+                    inclVat={inclVat}
+                  />
+                  <PriceField<FormInput>
+                    name="recurringYearlyExVat"
+                    label={t('recurringYearly')}
+                    vatRate={vatRate}
+                    inclVat={inclVat}
+                  />
+                  <PriceField<FormInput>
+                    name="discountedPriceExVat"
+                    label={t('discountedPrice')}
+                    vatRate={vatRate}
+                    inclVat={inclVat}
+                  />
                   <div className="grid grid-cols-2 gap-2">
-                    <TextField<FormInput> name="discountedFrom" label={t('discountFrom')} type="date" />
+                    <TextField<FormInput>
+                      name="discountedFrom"
+                      label={t('discountFrom')}
+                      type="date"
+                    />
                     <TextField<FormInput> name="discountedTo" label={t('discountTo')} type="date" />
                   </div>
                 </CardContent>
@@ -236,9 +333,16 @@ function ProductFormView({ productId, initial, shortId }: { productId: string | 
                     name="categoryId"
                     label={t('category')}
                     nullable={t('noCategory')}
-                    options={(categories.data ?? []).map((c) => ({ value: c.id, label: translate(c.name, 'main') }))}
+                    options={(categories.data ?? []).map((c) => ({
+                      value: c.id,
+                      label: translate(c.name, 'main'),
+                    }))}
                   />
-                  <TextField<FormInput> name="sku" label={t('sku')} description={t('skuDescription')} />
+                  <TextField<FormInput>
+                    name="sku"
+                    label={t('sku')}
+                    description={t('skuDescription')}
+                  />
                   <TagPicker control={form.control} />
                 </CardContent>
               </Card>
@@ -248,11 +352,28 @@ function ProductFormView({ productId, initial, shortId }: { productId: string | 
                   <CardTitle>{t('availability')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <NumberField<FormInput> name="stock" label={t('stock')} step="1" description={t('stockDescription')} />
-                  <SwitchField<FormInput> name="featured" label={t('featured')} description={t('featuredDescription')} />
-                  <SwitchField<FormInput> name="isNew" label={t('new')} description={t('newDescriptionFlag')} />
+                  <NumberField<FormInput>
+                    name="stock"
+                    label={t('stock')}
+                    step="1"
+                    description={t('stockDescription')}
+                  />
+                  <SwitchField<FormInput>
+                    name="featured"
+                    label={t('featured')}
+                    description={t('featuredDescription')}
+                  />
+                  <SwitchField<FormInput>
+                    name="isNew"
+                    label={t('new')}
+                    description={t('newDescriptionFlag')}
+                  />
                   <SwitchField<FormInput> name="shippable" label={t('shippable')} />
-                  <SwitchField<FormInput> name="maxOne" label={t('maxOne')} description={t('maxOneDescription')} />
+                  <SwitchField<FormInput>
+                    name="maxOne"
+                    label={t('maxOne')}
+                    description={t('maxOneDescription')}
+                  />
                 </CardContent>
               </Card>
 
@@ -285,13 +406,17 @@ function TagPicker({ control }: { control: Control<FormInput, unknown, ProductFo
                   variant="outline"
                   className={SELECTED}
                   pressed={selected.has(tag.id)}
-                  onPressedChange={(on) => field.onChange(on ? [...selected, tag.id] : [...selected].filter((id) => id !== tag.id))}
+                  onPressedChange={(on) =>
+                    field.onChange(
+                      on ? [...selected, tag.id] : [...selected].filter((id) => id !== tag.id),
+                    )
+                  }
                 >
                   {tag.name.main}
                 </Toggle>
               ))}
               {tags.data?.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   {t('noTags')}{' '}
                   <Link href="/tags" className="underline">
                     {t('manageTags')}
@@ -329,7 +454,9 @@ function AttributePicker({ control }: { control: Control<FormInput, unknown, Pro
                   <FormItem key={attr.id}>
                     <FormLabel>
                       {attr.name.main}
-                      {attr.unit ? <span className="text-muted-foreground"> ({attr.unit})</span> : null}
+                      {attr.unit ? (
+                        <span className="text-muted-foreground"> ({attr.unit})</span>
+                      ) : null}
                     </FormLabel>
                     <FormControl>
                       <div className="flex flex-wrap gap-1.5">
@@ -340,12 +467,20 @@ function AttributePicker({ control }: { control: Control<FormInput, unknown, Pro
                             variant="outline"
                             className={SELECTED}
                             pressed={selected.has(o.id)}
-                            onPressedChange={(on) => field.onChange(on ? [...selected, o.id] : [...selected].filter((id) => id !== o.id))}
+                            onPressedChange={(on) =>
+                              field.onChange(
+                                on
+                                  ? [...selected, o.id]
+                                  : [...selected].filter((id) => id !== o.id),
+                              )
+                            }
                           >
                             {o.valueKey}
                           </Toggle>
                         ))}
-                        {attr.options.length === 0 ? <Input disabled placeholder={t('noOptions')} className="h-8" /> : null}
+                        {attr.options.length === 0 ? (
+                          <Input disabled placeholder={t('noOptions')} className="h-8" />
+                        ) : null}
                       </div>
                     </FormControl>
                   </FormItem>

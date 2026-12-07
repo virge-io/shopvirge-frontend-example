@@ -31,7 +31,9 @@ export const env = {
   },
   /** True when a Cognito app client is configured; the login page explains the setup otherwise. */
   get authConfigured() {
-    return Boolean(optional('AUTH_COGNITO_ISSUER') && optional('AUTH_COGNITO_ID') && optional('AUTH_SECRET'));
+    return Boolean(
+      optional('AUTH_COGNITO_ISSUER') && optional('AUTH_COGNITO_ID') && optional('AUTH_SECRET'),
+    );
   },
   get image(): ImageConfig {
     const mode = read('IMAGE_MODE', 'direct');

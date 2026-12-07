@@ -22,7 +22,14 @@ import { ProductCard, ProductGrid } from '@/components/product/product-card';
 import { ShareButtons } from '@/components/product/share-buttons';
 import { routes } from '@/lib/routes';
 import { absoluteUrl, alternates, pageMetadata } from '@/lib/seo';
-import { findProduct, getCatalog, getCategories, getLocaleContext, getSettings, imageUrl } from '@/lib/shop';
+import {
+  findProduct,
+  getCatalog,
+  getCategories,
+  getLocaleContext,
+  getSettings,
+  imageUrl,
+} from '@/lib/shop';
 
 type Params = PageProps<'/[locale]/p/[handle]/[slug]'>;
 
@@ -72,7 +79,8 @@ export default async function ProductPage({ params }: Params) {
   const { settings, slot } = await getLocaleContext(locale);
   const product = await findProduct(slot, handle);
   if (!product) notFound();
-  if (slug !== product.slug || decodeURIComponent(handle) !== product.handle) permanentRedirect(routes.product(locale, product));
+  if (slug !== product.slug || decodeURIComponent(handle) !== product.handle)
+    permanentRedirect(routes.product(locale, product));
 
   const [t, tn, catalog, categories] = await Promise.all([
     getTranslations('product'),
@@ -81,7 +89,9 @@ export default async function ProductPage({ params }: Params) {
     getCategories(slot),
   ]);
   const category = categories.find((c) => c.id === product.categoryId);
-  const related = catalog.filter((p) => p.id !== product.id && p.categoryId === product.categoryId).slice(0, 4);
+  const related = catalog
+    .filter((p) => p.id !== product.id && p.categoryId === product.categoryId)
+    .slice(0, 4);
   const stockEnabled = settings.toggles.stockEnabled;
   const url = absoluteUrl(routes.product(locale, product));
   const prices: Partial<Record<'onetime' | 'monthly' | 'yearly', number>> = {};
@@ -117,9 +127,21 @@ export default async function ProductPage({ params }: Params) {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: settings.name, item: absoluteUrl(routes.home(locale)) },
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: settings.name,
+                item: absoluteUrl(routes.home(locale)),
+              },
               ...(category
-                ? [{ '@type': 'ListItem', position: 2, name: category.name, item: absoluteUrl(routes.category(locale, category)) }]
+                ? [
+                    {
+                      '@type': 'ListItem',
+                      position: 2,
+                      name: category.name,
+                      item: absoluteUrl(routes.category(locale, category)),
+                    },
+                  ]
                 : []),
               { '@type': 'ListItem', position: category ? 3 : 2, name: product.name, item: url },
             ],
@@ -130,13 +152,17 @@ export default async function ProductPage({ params }: Params) {
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink asChild><Link href={routes.home(locale)}>{tn('home')}</Link></BreadcrumbLink>
+            <BreadcrumbLink asChild>
+              <Link href={routes.home(locale)}>{tn('home')}</Link>
+            </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           {category ? (
             <>
               <BreadcrumbItem>
-                <BreadcrumbLink asChild><Link href={routes.category(locale, category)}>{category.name}</Link></BreadcrumbLink>
+                <BreadcrumbLink asChild>
+                  <Link href={routes.category(locale, category)}>{category.name}</Link>
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
             </>
@@ -150,7 +176,10 @@ export default async function ProductPage({ params }: Params) {
       <div className="grid gap-10 md:grid-cols-2">
         <Gallery
           alt={product.name}
-          images={product.images.map((k) => ({ src: imageUrl(k, { width: 1000, height: 1000, fit: 'contain' }), thumb: imageUrl(k, { width: 160, height: 160 }) }))}
+          images={product.images.map((k) => ({
+            src: imageUrl(k, { width: 1000, height: 1000, fit: 'contain' }),
+            thumb: imageUrl(k, { width: 160, height: 160 }),
+          }))}
         />
         <div className="space-y-6">
           <div className="space-y-3">
@@ -160,7 +189,9 @@ export default async function ProductPage({ params }: Params) {
               {product.digital ? <Badge variant="secondary">{t('digital')}</Badge> : null}
             </div>
             <h1 className="text-3xl font-bold tracking-tight">{product.name}</h1>
-            {product.descriptionShort ? <p className="text-muted-foreground text-lg">{product.descriptionShort}</p> : null}
+            {product.descriptionShort ? (
+              <p className="text-muted-foreground text-lg">{product.descriptionShort}</p>
+            ) : null}
           </div>
 
           {primaryPrice !== null ? (
@@ -169,7 +200,13 @@ export default async function ProductPage({ params }: Params) {
                 amount={primaryPrice}
                 compareAt={product.compareAtPrice}
                 locale={locale}
-                suffix={product.price === null ? (product.recurringMonthly !== null ? t('perMonth') : t('perYear')) : undefined}
+                suffix={
+                  product.price === null
+                    ? product.recurringMonthly !== null
+                      ? t('perMonth')
+                      : t('perYear')
+                    : undefined
+                }
                 className="text-2xl"
               />
               <p className="text-muted-foreground text-xs">{t('inclVat')}</p>
@@ -177,13 +214,29 @@ export default async function ProductPage({ params }: Params) {
           ) : null}
 
           {stockEnabled && product.stock !== null ? (
-            <p className={product.stock > 0 ? 'text-success text-sm font-medium' : 'text-destructive text-sm font-medium'}>
-              {product.stock <= 0 ? t('outOfStock') : product.stock <= LOW_STOCK ? t('lowStock', { count: product.stock }) : t('inStock')}
+            <p
+              className={
+                product.stock > 0
+                  ? 'text-success text-sm font-medium'
+                  : 'text-destructive text-sm font-medium'
+              }
+            >
+              {product.stock <= 0
+                ? t('outOfStock')
+                : product.stock <= LOW_STOCK
+                  ? t('lowStock', { count: product.stock })
+                  : t('inStock')}
             </p>
           ) : null}
 
           <AddToCart
-            product={{ id: product.id, name: product.name, maxOne: product.maxOne, stock: product.stock, prices }}
+            product={{
+              id: product.id,
+              name: product.name,
+              maxOne: product.maxOne,
+              stock: product.stock,
+              prices,
+            }}
             locale={locale}
             stockEnabled={stockEnabled}
             cartHref={routes.cart(locale)}
@@ -194,7 +247,9 @@ export default async function ProductPage({ params }: Params) {
 
           {product.description ? (
             <section aria-labelledby="description" className="space-y-2 border-t pt-6">
-              <h2 id="description" className="text-lg font-semibold">{t('description')}</h2>
+              <h2 id="description" className="text-lg font-semibold">
+                {t('description')}
+              </h2>
               <Markdown>{product.description}</Markdown>
             </section>
           ) : null}
@@ -215,9 +270,13 @@ export default async function ProductPage({ params }: Params) {
 
       {related.length ? (
         <section aria-labelledby="related" className="space-y-4">
-          <h2 id="related" className="text-2xl font-semibold">{t('related')}</h2>
+          <h2 id="related" className="text-2xl font-semibold">
+            {t('related')}
+          </h2>
           <ProductGrid>
-            {related.map((p) => <ProductCard key={p.id} product={p} locale={locale} />)}
+            {related.map((p) => (
+              <ProductCard key={p.id} product={p} locale={locale} />
+            ))}
           </ProductGrid>
         </section>
       ) : null}

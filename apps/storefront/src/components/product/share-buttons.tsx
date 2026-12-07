@@ -13,11 +13,29 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 const NETWORKS = [
-  { name: 'WhatsApp', href: (u: string, t: string) => `https://wa.me/?text=${encodeURIComponent(`${t} ${u}`)}` },
-  { name: 'Facebook', href: (u: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}` },
-  { name: 'X', href: (u: string, t: string) => `https://x.com/intent/post?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}` },
-  { name: 'LinkedIn', href: (u: string) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}` },
-  { name: 'Pinterest', href: (u: string, t: string) => `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(u)}&description=${encodeURIComponent(t)}` },
+  {
+    name: 'WhatsApp',
+    href: (u: string, t: string) => `https://wa.me/?text=${encodeURIComponent(`${t} ${u}`)}`,
+  },
+  {
+    name: 'Facebook',
+    href: (u: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}`,
+  },
+  {
+    name: 'X',
+    href: (u: string, t: string) =>
+      `https://x.com/intent/post?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`,
+  },
+  {
+    name: 'LinkedIn',
+    href: (u: string) =>
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}`,
+  },
+  {
+    name: 'Pinterest',
+    href: (u: string, t: string) =>
+      `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(u)}&description=${encodeURIComponent(t)}`,
+  },
 ];
 
 /** Share via the native share sheet when available, otherwise copy-link and social links (SF-28). */
@@ -41,7 +59,11 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
           variant="outline"
           size="sm"
           onClick={(e) => {
-            if (typeof navigator !== 'undefined' && 'share' in navigator && window.matchMedia('(pointer: coarse)').matches) {
+            if (
+              typeof navigator !== 'undefined' &&
+              'share' in navigator &&
+              window.matchMedia('(pointer: coarse)').matches
+            ) {
               e.preventDefault();
               void nativeShare();
             }

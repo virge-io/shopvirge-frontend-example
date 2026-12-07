@@ -31,7 +31,8 @@ export const qk = {
   order: (id: string) => ['order', id] as const,
   revisions: (entityType?: RevisionEntityType) => ['revisions', entityType ?? 'all'] as const,
   allRevisions: ['revisions'] as const,
-  entityRevisions: (entityType: RevisionEntityType, id: string) => ['revisions', entityType, id] as const,
+  entityRevisions: (entityType: RevisionEntityType, id: string) =>
+    ['revisions', entityType, id] as const,
   revision: (r: Pick<Revision, 'id'>) => ['revision', r.id] as const,
   trash: ['trash'] as const,
   apiKeys: ['apiKeys'] as const,
@@ -55,7 +56,11 @@ export function useShopLanguages(): ShopLanguage[] {
 
 export function useProducts(params: ProductListParams = {}) {
   const { api } = useAdmin();
-  return useQuery({ queryKey: qk.products(params), queryFn: () => api.products.list(params), placeholderData: (prev) => prev });
+  return useQuery({
+    queryKey: qk.products(params),
+    queryFn: () => api.products.list(params),
+    placeholderData: (prev) => prev,
+  });
 }
 
 export function useProduct(id: string | null) {
@@ -92,7 +97,11 @@ export function useAttributes() {
 
 export function useOrders(params: OrderListParams = {}) {
   const { api } = useAdmin();
-  return useQuery({ queryKey: qk.orders(params), queryFn: () => api.orders.list(params), placeholderData: (prev) => prev });
+  return useQuery({
+    queryKey: qk.orders(params),
+    queryFn: () => api.orders.list(params),
+    placeholderData: (prev) => prev,
+  });
 }
 
 export function useOrder(id: string) {
@@ -142,7 +151,9 @@ export function useAdminMutation<TVars, TResult = unknown>(options: {
   return useMutation({
     mutationFn: options.mutationFn,
     onSuccess: async (result, vars) => {
-      await Promise.all((options.invalidate ?? []).map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await Promise.all(
+        (options.invalidate ?? []).map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      );
       if (options.success !== false) toast.success(options.success ?? t('saved'));
       options.onSuccess?.(result, vars);
     },

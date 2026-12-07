@@ -5,8 +5,20 @@ import { Badge } from '@shopvirge-ce/ui/components/badge';
 import { Button } from '@shopvirge-ce/ui/components/button';
 import { Checkbox } from '@shopvirge-ce/ui/components/checkbox';
 import { Label } from '@shopvirge-ce/ui/components/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shopvirge-ce/ui/components/select';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@shopvirge-ce/ui/components/sheet';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@shopvirge-ce/ui/components/select';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@shopvirge-ce/ui/components/sheet';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useQueryStates } from 'nuqs';
@@ -29,7 +41,11 @@ interface Props {
 
 function useCatalogState() {
   const [isPending, startTransition] = useTransition();
-  const [state, setState] = useQueryStates(catalogSearchParams, { shallow: false, startTransition, scroll: false });
+  const [state, setState] = useQueryStates(catalogSearchParams, {
+    shallow: false,
+    startTransition,
+    scroll: false,
+  });
   /** Any filter change resets pagination to avoid empty pages. */
   type Patch = { [K in keyof typeof state]?: (typeof state)[K] | null };
   const update = (patch: Patch) => setState({ ...patch, page: null });
@@ -41,14 +57,18 @@ export function SortSelect({ sorts }: { sorts: readonly CatalogSort[] }) {
   const { state, update } = useCatalogState();
   return (
     <div className="flex items-center gap-2">
-      <Label htmlFor="sort" className="text-muted-foreground shrink-0 text-sm">{t('sort')}</Label>
+      <Label htmlFor="sort" className="text-muted-foreground shrink-0 text-sm">
+        {t('sort')}
+      </Label>
       <Select value={state.sort} onValueChange={(v) => update({ sort: v as CatalogSort })}>
         <SelectTrigger id="sort" className="w-48">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {sorts.map((s) => (
-            <SelectItem key={s} value={s}>{t(`sorts.${s}`)}</SelectItem>
+            <SelectItem key={s} value={s}>
+              {t(`sorts.${s}`)}
+            </SelectItem>
           ))}
         </SelectContent>
       </Select>
@@ -79,12 +99,16 @@ function CheckboxGroup({
             <Checkbox
               id={id}
               checked={checked}
-              onCheckedChange={(c) => onChange(c ? [...selected, o.value] : selected.filter((v) => v !== o.value))}
+              onCheckedChange={(c) =>
+                onChange(c ? [...selected, o.value] : selected.filter((v) => v !== o.value))
+              }
             />
             <Label htmlFor={id} className="flex-1 cursor-pointer text-sm font-normal">
               {o.label}
             </Label>
-            {o.count !== undefined ? <span className="text-muted-foreground text-xs">{o.count}</span> : null}
+            {o.count !== undefined ? (
+              <span className="text-muted-foreground text-xs">{o.count}</span>
+            ) : null}
           </div>
         );
       })}
@@ -99,12 +123,22 @@ function FilterPanel({ categories, tags, facets }: Omit<Props, 'sorts'>) {
   return (
     <div className="space-y-6" aria-busy={isPending}>
       {active > 0 ? (
-        <Button variant="ghost" size="sm" className="-ms-2" onClick={() => update({ category: null, tag: null, attr: null })}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-ms-2"
+          onClick={() => update({ category: null, tag: null, attr: null })}
+        >
           <X className="size-4" aria-hidden /> {t('clearFilters')}
         </Button>
       ) : null}
       {categories ? (
-        <CheckboxGroup legend={t('category')} options={categories} selected={state.category} onChange={(v) => update({ category: v })} />
+        <CheckboxGroup
+          legend={t('category')}
+          options={categories}
+          selected={state.category}
+          onChange={(v) => update({ category: v })}
+        />
       ) : null}
       {facets.map((f) => (
         <CheckboxGroup
@@ -115,7 +149,12 @@ function FilterPanel({ categories, tags, facets }: Omit<Props, 'sorts'>) {
           onChange={(v) => update({ attr: v })}
         />
       ))}
-      <CheckboxGroup legend={t('tags')} options={tags} selected={state.tag} onChange={(v) => update({ tag: v })} />
+      <CheckboxGroup
+        legend={t('tags')}
+        options={tags}
+        selected={state.tag}
+        onChange={(v) => update({ tag: v })}
+      />
     </div>
   );
 }

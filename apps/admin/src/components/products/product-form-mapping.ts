@@ -5,7 +5,11 @@ export const IMAGE_SLOTS = 6;
 
 type FormTranslations = ProductForm['name'];
 
-const toFormText = (t: Translations | undefined): FormTranslations => ({ main: t?.main ?? '', alt1: t?.alt1 ?? '', alt2: t?.alt2 ?? '' });
+const toFormText = (t: Translations | undefined): FormTranslations => ({
+  main: t?.main ?? '',
+  alt1: t?.alt1 ?? '',
+  alt2: t?.alt2 ?? '',
+});
 
 /** Empty optional languages are left out, so the storefront falls back to the main language. */
 export function fromFormText(t: FormTranslations): Translations {
@@ -44,7 +48,11 @@ export function emptyProductForm(): ProductForm {
   };
 }
 
-export function toProductForm(product: Product, tagIds: string[], attributeOptionIds: string[]): ProductForm {
+export function toProductForm(
+  product: Product,
+  tagIds: string[],
+  attributeOptionIds: string[],
+): ProductForm {
   return {
     sku: product.sku ?? '',
     categoryId: product.categoryId,
@@ -83,8 +91,14 @@ export function toProductInput(form: ProductForm): ProductInput {
     recurringMonthlyExVat: form.recurringMonthlyExVat,
     recurringYearlyExVat: form.recurringYearlyExVat,
     discountedPriceExVat: form.discountedPriceExVat,
-    discountedFrom: form.discountedPriceExVat !== null && form.discountedFrom ? `${form.discountedFrom}T00:00:00Z` : null,
-    discountedTo: form.discountedPriceExVat !== null && form.discountedTo ? `${form.discountedTo}T23:59:59Z` : null,
+    discountedFrom:
+      form.discountedPriceExVat !== null && form.discountedFrom
+        ? `${form.discountedFrom}T00:00:00Z`
+        : null,
+    discountedTo:
+      form.discountedPriceExVat !== null && form.discountedTo
+        ? `${form.discountedTo}T23:59:59Z`
+        : null,
     taxCategory: form.taxCategory as ProductInput['taxCategory'],
     stock: form.stock,
     maxOne: form.maxOne,

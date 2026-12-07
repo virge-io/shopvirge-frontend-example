@@ -53,17 +53,18 @@ export async function priceCartAction(locale: string, rawLines: CartLine[]): Pro
   const lines = linesSchema.parse(rawLines);
   const { slot, settings } = await getLocaleContext(locale);
   const api = storefrontApi();
-  const products = await api.cartProducts(
-    slot,
-    [...new Set(lines.map((l) => l.productId))],
-  );
+  const products = await api.cartProducts(slot, [...new Set(lines.map((l) => l.productId))]);
   const limits = { stockEnabled: settings.toggles.stockEnabled };
   const priced = priceCart(lines, products, limits);
   const view: CartViewLine[] = priced.lines.map((l) => ({
     productId: l.productId,
     plan: l.plan,
     quantity: l.quantity,
-    maxQuantity: l.product.maxOne ? 1 : limits.stockEnabled && l.product.stock !== null ? l.product.stock : null,
+    maxQuantity: l.product.maxOne
+      ? 1
+      : limits.stockEnabled && l.product.stock !== null
+        ? l.product.stock
+        : null,
     name: l.product.name,
     handle: l.product.handle,
     slug: l.product.slug,
@@ -84,7 +85,11 @@ export async function priceCartAction(locale: string, rawLines: CartLine[]): Pro
 
 export type PlaceOrderResult =
   | { ok: true; orderId: string }
-  | { ok: false; error: 'validation' | 'outOfStock' | 'notFound' | 'mixedPlans' | 'unknown'; fieldErrors?: Record<string, string> };
+  | {
+      ok: false;
+      error: 'validation' | 'outOfStock' | 'notFound' | 'mixedPlans' | 'unknown';
+      fieldErrors?: Record<string, string>;
+    };
 
 export async function placeOrderAction(
   locale: string,
@@ -103,7 +108,10 @@ export async function placeOrderAction(
 
   const { slot, settings } = await getLocaleContext(locale);
   const api = storefrontApi();
-  const products = await api.cartProducts(slot, lines.map((l) => l.productId));
+  const products = await api.cartProducts(
+    slot,
+    lines.map((l) => l.productId),
+  );
   const priced = priceCart(lines, products, { stockEnabled: settings.toggles.stockEnabled });
   if (priced.removed.length > 0) return { ok: false, error: 'notFound' };
 
@@ -115,7 +123,8 @@ export async function placeOrderAction(
     });
     return { ok: true, orderId: order.id };
   } catch (err) {
-    if (err instanceof ShopApiError && err.status === 400) return { ok: false, error: 'outOfStock' };
+    if (err instanceof ShopApiError && err.status === 400)
+      return { ok: false, error: 'outOfStock' };
     if (err instanceof ShopApiError && err.status === 404) return { ok: false, error: 'notFound' };
     return { ok: false, error: 'unknown' };
   }
@@ -133,7 +142,10 @@ export async function startPaymentAction(orderId: string): Promise<StartPaymentR
     const { clientSecret } = await api.createPaymentIntent(id);
     return { ok: true, clientSecret };
   } catch (err) {
-    if (err instanceof ShopApiError && (err.status === 400 || err.status === 503 || err.status === 502))
+    if (
+      err instanceof ShopApiError &&
+      (err.status === 400 || err.status === 503 || err.status === 502)
+    )
       return { ok: false, error: 'notConfigured' };
     return { ok: false, error: 'unknown' };
   }

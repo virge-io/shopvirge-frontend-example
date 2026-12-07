@@ -5,10 +5,22 @@ import { shopConfigSchema, type ShopConfigForm } from '@shopvirge-ce/core/schema
 import { Alert, AlertDescription, AlertTitle } from '@shopvirge-ce/ui/components/alert';
 import { Badge } from '@shopvirge-ce/ui/components/badge';
 import { Button } from '@shopvirge-ce/ui/components/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shopvirge-ce/ui/components/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@shopvirge-ce/ui/components/card';
 import { Form, FormField } from '@shopvirge-ce/ui/components/form';
 import { Label } from '@shopvirge-ce/ui/components/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shopvirge-ce/ui/components/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@shopvirge-ce/ui/components/select';
 import { Switch } from '@shopvirge-ce/ui/components/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shopvirge-ce/ui/components/tabs';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,11 +40,29 @@ import { qk, useAdminMutation, useShopConfig } from '@/hooks/queries';
 import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes';
 import { useAdmin } from '@/lib/admin-context';
 
-import { ALT_SLOTS, emptyLanguage, englishLanguageName, fromConfigForm, LANGUAGE_CODES, STATIC_TEXTS, TOGGLES, toConfigForm } from './settings-mapping';
+import {
+  ALT_SLOTS,
+  emptyLanguage,
+  englishLanguageName,
+  fromConfigForm,
+  LANGUAGE_CODES,
+  STATIC_TEXTS,
+  TOGGLES,
+  toConfigForm,
+} from './settings-mapping';
 
 type FormInput = z.input<typeof shopConfigSchema>;
 
-const SECTIONS = ['general', 'languages', 'texts', 'contact', 'storefront', 'shipping', 'analytics', 'payments'] as const;
+const SECTIONS = [
+  'general',
+  'languages',
+  'texts',
+  'contact',
+  'storefront',
+  'shipping',
+  'analytics',
+  'payments',
+] as const;
 
 /** Shop configuration (BF-09, BF-21): validated with the shared zod schema before it is saved. */
 export function SettingsEditor() {
@@ -66,12 +96,16 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
   const tc = useTranslations('common');
   const { api } = useAdmin();
   const queryClient = useQueryClient();
-  const form = useForm<FormInput, unknown, ShopConfigForm>({ resolver: zodResolver(shopConfigSchema), defaultValues: toConfigForm(doc.config) });
+  const form = useForm<FormInput, unknown, ShopConfigForm>({
+    resolver: zodResolver(shopConfigSchema),
+    defaultValues: toConfigForm(doc.config),
+  });
   const { isDirty } = form.formState;
   useUnsavedChangesWarning(isDirty);
 
   const save = useAdminMutation({
-    mutationFn: (values: ShopConfigForm) => api.config.update(fromConfigForm(values, doc.config), doc.version),
+    mutationFn: (values: ShopConfigForm) =>
+      api.config.update(fromConfigForm(values, doc.config), doc.version),
     invalidate: [qk.config],
     success: false,
     onSuccess: () => toast.success(t('saved')),
@@ -80,13 +114,20 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit((v) => save.mutate(v), () => toast.error(t('invalid')))} noValidate>
+      <form
+        onSubmit={form.handleSubmit(
+          (v) => save.mutate(v),
+          () => toast.error(t('invalid')),
+        )}
+        noValidate
+      >
         <PageHeader
           title={t('title')}
           description={t('description')}
           actions={
             <Button type="submit" size="sm" disabled={save.isPending || !isDirty}>
-              {save.isPending ? <Loader2 className="animate-spin" /> : <Save />} {save.isPending ? tc('saving') : tc('save')}
+              {save.isPending ? <Loader2 className="animate-spin" /> : <Save />}{' '}
+              {save.isPending ? tc('saving') : tc('save')}
             </Button>
           }
         />
@@ -95,7 +136,10 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
             <ul className="sticky top-20 space-y-1 text-sm">
               {SECTIONS.map((s) => (
                 <li key={s}>
-                  <a href={`#${s}`} className="block rounded px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+                  <a
+                    href={`#${s}`}
+                    className="text-muted-foreground hover:bg-muted hover:text-foreground block rounded px-2 py-1"
+                  >
                     {t(`section.${s}.title`)}
                   </a>
                 </li>
@@ -109,7 +153,12 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
                 <AlertTitle>{t('conflictTitle')}</AlertTitle>
                 <AlertDescription className="flex flex-wrap items-center gap-3">
                   {t('conflictDescription')}
-                  <Button type="button" size="sm" variant="outline" onClick={() => queryClient.invalidateQueries({ queryKey: qk.config })}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => queryClient.invalidateQueries({ queryKey: qk.config })}
+                  >
                     {t('reload')}
                   </Button>
                 </AlertDescription>
@@ -119,13 +168,40 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
             <Section id="general">
               <TextField<FormInput> name="short_shop_name" label={t('shopName')} />
               <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
-                <FormField control={form.control} name="logo" render={({ field }) => <ImageUpload label={t('logo')} value={field.value || null} onChange={(k) => field.onChange(k ?? '')} name="logo" />} />
-                <FormField control={form.control} name="main_banner" render={({ field }) => <ImageUpload label={t('banner')} aspect="wide" value={field.value || null} onChange={(k) => field.onChange(k ?? '')} name="banner" />} />
+                <FormField
+                  control={form.control}
+                  name="logo"
+                  render={({ field }) => (
+                    <ImageUpload
+                      label={t('logo')}
+                      value={field.value || null}
+                      onChange={(k) => field.onChange(k ?? '')}
+                      name="logo"
+                    />
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="main_banner"
+                  render={({ field }) => (
+                    <ImageUpload
+                      label={t('banner')}
+                      aspect="wide"
+                      value={field.value || null}
+                      onChange={(k) => field.onChange(k ?? '')}
+                      name="banner"
+                    />
+                  )}
+                />
               </div>
             </Section>
 
             <Section id="languages">
-              <LanguageSettings control={form.control} setValue={form.setValue} getValues={form.getValues} />
+              <LanguageSettings
+                control={form.control}
+                setValue={form.setValue}
+                getValues={form.getValues}
+              />
             </Section>
 
             <Section id="texts">
@@ -137,7 +213,11 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
                 <TextField<FormInput> name="contact.company" label={t('company')} />
                 <TextField<FormInput> name="contact.email" label={t('email')} type="email" />
                 <TextField<FormInput> name="contact.phone" label={t('phone')} />
-                <TextField<FormInput> name="contact.website" label={t('website')} placeholder="https://" />
+                <TextField<FormInput>
+                  name="contact.website"
+                  label={t('website')}
+                  placeholder="https://"
+                />
                 <TextField<FormInput> name="contact.address" label={t('address')} />
                 <div className="grid grid-cols-[8rem_1fr] gap-2">
                   <TextField<FormInput> name="contact.zip_code" label={t('zipCode')} />
@@ -147,7 +227,12 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
               <p className="pt-2 text-sm font-medium">{t('socials')}</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 {(['instagram', 'facebook', 'twitter', 'linkedin', 'tiktok'] as const).map((s) => (
-                  <TextField<FormInput> key={s} name={`contact.${s}`} label={t(`social.${s}`)} placeholder="https://" />
+                  <TextField<FormInput>
+                    key={s}
+                    name={`contact.${s}`}
+                    label={t(`social.${s}`)}
+                    placeholder="https://"
+                  />
                 ))}
               </div>
             </Section>
@@ -155,7 +240,12 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
             <Section id="storefront">
               <div className="grid gap-3 sm:grid-cols-2">
                 {TOGGLES.map((k) => (
-                  <SwitchField<FormInput> key={k} name={`toggles.${k}`} label={t(`toggle.${k}.label`)} description={t(`toggle.${k}.description`)} />
+                  <SwitchField<FormInput>
+                    key={k}
+                    name={`toggles.${k}`}
+                    label={t(`toggle.${k}.label`)}
+                    description={t(`toggle.${k}.description`)}
+                  />
                 ))}
               </div>
             </Section>
@@ -163,14 +253,30 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
             <Section id="shipping">
               <SwitchField<FormInput> name="shipping.enabled" label={t('shippingEnabled')} />
               <div className="grid gap-4 sm:grid-cols-2">
-                <NumberField<FormInput> name="shipping.fixed_fee" label={t('shippingFee')} suffix="EUR" />
-                <NumberField<FormInput> name="shipping.free_shipping_above_amount" label={t('freeAbove')} suffix="EUR" />
+                <NumberField<FormInput>
+                  name="shipping.fixed_fee"
+                  label={t('shippingFee')}
+                  suffix="EUR"
+                />
+                <NumberField<FormInput>
+                  name="shipping.free_shipping_above_amount"
+                  label={t('freeAbove')}
+                  suffix="EUR"
+                />
               </div>
-              <SwitchField<FormInput> name="shipping.free_shipping_above_enabled" label={t('freeAboveEnabled')} />
+              <SwitchField<FormInput>
+                name="shipping.free_shipping_above_enabled"
+                label={t('freeAboveEnabled')}
+              />
             </Section>
 
             <Section id="analytics">
-              <TextField<FormInput> name="google_analytics_id" label={t('gaId')} placeholder="G-XXXXXXXXXX" description={t('gaDescription')} />
+              <TextField<FormInput>
+                name="google_analytics_id"
+                label={t('gaId')}
+                placeholder="G-XXXXXXXXXX"
+                description={t('gaDescription')}
+              />
             </Section>
 
             <Section id="payments">
@@ -178,7 +284,10 @@ function SettingsForm({ doc }: { doc: ShopConfigurationDocument }) {
                 <Alert>
                   <CircleCheck />
                   <AlertTitle className="flex items-center gap-2">
-                    {t('stripeConfigured')} <Badge variant="outline" className="font-mono">{doc.stripePublicKey.slice(0, 12)}…</Badge>
+                    {t('stripeConfigured')}{' '}
+                    <Badge variant="outline" className="font-mono">
+                      {doc.stripePublicKey.slice(0, 12)}…
+                    </Badge>
                   </AlertTitle>
                   <AlertDescription>{t('stripeKeysHint')}</AlertDescription>
                 </Alert>
@@ -212,9 +321,20 @@ function Section({ id, children }: { id: (typeof SECTIONS)[number]; children: Re
 
 type FormApi = ReturnType<typeof useForm<FormInput, unknown, ShopConfigForm>>;
 
-function LanguageSettings({ control, setValue, getValues }: Pick<FormApi, 'control' | 'setValue' | 'getValues'>) {
+function LanguageSettings({
+  control,
+  setValue,
+  getValues,
+}: Pick<FormApi, 'control' | 'setValue' | 'getValues'>) {
   const t = useTranslations('settings');
-  const [alt1Enabled, alt2Enabled, mainName] = useWatch({ control, name: ['toggles.language_alt1_enabled', 'toggles.language_alt2_enabled', 'languages.main.language_name'] });
+  const [alt1Enabled, alt2Enabled, mainName] = useWatch({
+    control,
+    name: [
+      'toggles.language_alt1_enabled',
+      'toggles.language_alt2_enabled',
+      'languages.main.language_name',
+    ],
+  });
   const enabled = { alt1: Boolean(alt1Enabled), alt2: Boolean(alt2Enabled) };
   const languageSelect = (slot: 'main' | 'alt1' | 'alt2', disabled = false) => (
     <FormField
@@ -226,7 +346,12 @@ function LanguageSettings({ control, setValue, getValues }: Pick<FormApi, 'contr
             <SelectValue placeholder={t('chooseLanguage')} />
           </SelectTrigger>
           <SelectContent>
-            {[...new Set([...(field.value ? [field.value] : []), ...LANGUAGE_CODES.map(englishLanguageName)])].map((name) => (
+            {[
+              ...new Set([
+                ...(field.value ? [field.value] : []),
+                ...LANGUAGE_CODES.map(englishLanguageName),
+              ]),
+            ].map((name) => (
               <SelectItem key={name} value={name}>
                 {name}
               </SelectItem>
@@ -241,19 +366,27 @@ function LanguageSettings({ control, setValue, getValues }: Pick<FormApi, 'contr
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
         <div>
           <p className="font-medium">{t('mainLanguage')}</p>
-          <p className="text-sm text-muted-foreground">{t('mainLanguageDescription')}</p>
+          <p className="text-muted-foreground text-sm">{t('mainLanguageDescription')}</p>
         </div>
         {languageSelect('main')}
       </div>
       {ALT_SLOTS.map((slot, i) => (
-        <div key={slot} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+        <div
+          key={slot}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+        >
           <div className="flex items-center gap-3">
             <Switch
               id={`enable-${slot}`}
               checked={enabled[slot]}
               disabled={slot === 'alt2' && !enabled.alt1 && !enabled.alt2}
               onCheckedChange={(on) => {
-                if (on && !getValues(`languages.${slot}`)) setValue(`languages.${slot}`, emptyLanguage(getValues('languages.main.menu_items')), { shouldDirty: true });
+                if (on && !getValues(`languages.${slot}`))
+                  setValue(
+                    `languages.${slot}`,
+                    emptyLanguage(getValues('languages.main.menu_items')),
+                    { shouldDirty: true },
+                  );
                 setValue(`toggles.language_${slot}_enabled`, on, { shouldDirty: true });
               }}
             />
@@ -262,7 +395,7 @@ function LanguageSettings({ control, setValue, getValues }: Pick<FormApi, 'contr
           {enabled[slot] ? languageSelect(slot) : null}
         </div>
       ))}
-      {!mainName ? <p className="text-sm text-destructive">{t('mainLanguageRequired')}</p> : null}
+      {!mainName ? <p className="text-destructive text-sm">{t('mainLanguageRequired')}</p> : null}
     </div>
   );
 }
@@ -271,12 +404,22 @@ function StaticTexts({ control }: { control: FormApi['control'] }) {
   const t = useTranslations('settings');
   const [alt1Enabled, alt2Enabled, mainName, alt1Name, alt2Name] = useWatch({
     control,
-    name: ['toggles.language_alt1_enabled', 'toggles.language_alt2_enabled', 'languages.main.language_name', 'languages.alt1.language_name', 'languages.alt2.language_name'],
+    name: [
+      'toggles.language_alt1_enabled',
+      'toggles.language_alt2_enabled',
+      'languages.main.language_name',
+      'languages.alt1.language_name',
+      'languages.alt2.language_name',
+    ],
   });
   const slots = [
     { slot: 'main' as const, name: mainName || t('mainLanguage') },
-    ...(alt1Enabled ? [{ slot: 'alt1' as const, name: alt1Name || t('extraLanguage', { n: 1 }) }] : []),
-    ...(alt2Enabled ? [{ slot: 'alt2' as const, name: alt2Name || t('extraLanguage', { n: 2 }) }] : []),
+    ...(alt1Enabled
+      ? [{ slot: 'alt1' as const, name: alt1Name || t('extraLanguage', { n: 1 }) }]
+      : []),
+    ...(alt2Enabled
+      ? [{ slot: 'alt2' as const, name: alt2Name || t('extraLanguage', { n: 2 }) }]
+      : []),
   ];
   return (
     <Tabs defaultValue="main">
@@ -290,7 +433,12 @@ function StaticTexts({ control }: { control: FormApi['control'] }) {
         </TabsList>
       ) : null}
       {slots.map((s) => (
-        <TabsContent key={s.slot} value={s.slot} forceMount className="space-y-4 pt-2 data-[state=inactive]:hidden">
+        <TabsContent
+          key={s.slot}
+          value={s.slot}
+          forceMount
+          className="space-y-4 pt-2 data-[state=inactive]:hidden"
+        >
           {STATIC_TEXTS.map((key) => (
             <TextField<FormInput>
               key={key}

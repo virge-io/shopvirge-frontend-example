@@ -15,7 +15,9 @@ describe('toCatalogProduct', () => {
   });
 
   it('applies an active discount and keeps the regular price as compare-at', () => {
-    const p = toCatalogProduct(productDto({ discounted_price: 80, discounted_from: '2020-01-01', discounted_to: null }));
+    const p = toCatalogProduct(
+      productDto({ discounted_price: 80, discounted_from: '2020-01-01', discounted_to: null }),
+    );
     expect(p.price).toBe(96.8);
     expect(p.compareAtPrice).toBe(121);
   });

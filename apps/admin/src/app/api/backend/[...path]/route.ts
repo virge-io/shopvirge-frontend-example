@@ -23,17 +23,23 @@ const json = (status: number, detail: string) => Response.json({ detail }, { sta
 function isSameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get('origin');
   if (!origin) return req.headers.get('sec-fetch-site') !== 'cross-site';
-  return origin === req.nextUrl.origin || origin === new URL(process.env.AUTH_URL ?? req.nextUrl.origin).origin;
+  return (
+    origin === req.nextUrl.origin ||
+    origin === new URL(process.env.AUTH_URL ?? req.nextUrl.origin).origin
+  );
 }
 
 async function forward(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const path = (await params).path.map(encodeURIComponent).join('/');
   const method = req.method.toUpperCase();
-  if (!isAllowedBackendPath(path, env.shopId)) return json(403, 'This route is not available in the back-office.');
-  if (method !== 'GET' && method !== 'HEAD' && !isSameOrigin(req)) return json(403, 'Cross-site request refused.');
+  if (!isAllowedBackendPath(path, env.shopId))
+    return json(403, 'This route is not available in the back-office.');
+  if (method !== 'GET' && method !== 'HEAD' && !isSameOrigin(req))
+    return json(403, 'Cross-site request refused.');
 
   const session = await auth();
-  if (!session?.accessToken || session.error) return json(401, 'Your session has expired. Please sign in again.');
+  if (!session?.accessToken || session.error)
+    return json(401, 'Your session has expired. Please sign in again.');
 
   const headers = new Headers({ authorization: `Bearer ${session.accessToken}` });
   for (const name of FORWARDED_REQUEST_HEADERS) {

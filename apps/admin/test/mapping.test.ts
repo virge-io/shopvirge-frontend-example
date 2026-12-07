@@ -2,7 +2,12 @@ import type { Product, ShopConfiguration } from '@shopvirge-ce/core';
 import { productFormSchema, shopConfigSchema } from '@shopvirge-ce/core/schemas';
 import { describe, expect, it } from 'vitest';
 
-import { emptyProductForm, fromFormText, toProductForm, toProductInput } from '../src/components/products/product-form-mapping';
+import {
+  emptyProductForm,
+  fromFormText,
+  toProductForm,
+  toProductInput,
+} from '../src/components/products/product-form-mapping';
 import { fromConfigForm, toConfigForm } from '../src/components/settings/settings-mapping';
 
 const product: Product = {
@@ -55,11 +60,17 @@ describe('product form mapping', () => {
   });
 
   it('turns empty optional text into null', () => {
-    const input = toProductInput({ ...emptyProductForm(), name: { main: ' Mug ', alt1: ' ', alt2: '' }, sku: '  ', digital: ' ' });
+    const input = toProductInput({
+      ...emptyProductForm(),
+      name: { main: ' Mug ', alt1: ' ', alt2: '' },
+      sku: '  ',
+      digital: ' ',
+    });
     expect(input).toMatchObject({ sku: null, digital: null, name: { main: 'Mug' } });
   });
 
-  it('trims translations', () => expect(fromFormText({ main: ' a ', alt1: '', alt2: ' b ' })).toEqual({ main: 'a', alt2: 'b' }));
+  it('trims translations', () =>
+    expect(fromFormText({ main: ' a ', alt1: '', alt2: ' b ' })).toEqual({ main: 'a', alt2: 'b' }));
 });
 
 const config = {
@@ -68,19 +79,43 @@ const config = {
   main_banner: 'banner.png',
   google_analytics_id: null,
   languages: {
-    main: { language_name: 'English', menu_items: { about: 'About' }, static_texts: { about: 'Hi', terms: 'T', privacy_policy: 'P', return_policy: 'R' } },
+    main: {
+      language_name: 'English',
+      menu_items: { about: 'About' },
+      static_texts: { about: 'Hi', terms: 'T', privacy_policy: 'P', return_policy: 'R' },
+    },
     alt1: { language_name: 'Dutch', menu_items: {}, static_texts: { about: 'Hoi' } },
   },
-  contact: { company: 'Virge', email: 'shop@example.com', phone: '', address: '', zip_code: '', city: '', instagram: null },
+  contact: {
+    company: 'Virge',
+    email: 'shop@example.com',
+    phone: '',
+    address: '',
+    zip_code: '',
+    city: '',
+    instagram: null,
+  },
   toggles: { show_new_products: true, language_alt1_enabled: true, some_future_toggle: true },
-  shipping: { enabled: true, method: 'fixed', fixed_fee: 5, vat_calculation_enabled: false, free_shipping_above_enabled: false, free_shipping_above_amount: 0 },
+  shipping: {
+    enabled: true,
+    method: 'fixed',
+    fixed_fee: 5,
+    vat_calculation_enabled: false,
+    free_shipping_above_enabled: false,
+    free_shipping_above_amount: 0,
+  },
   future_field: { keep: 1 },
 } as unknown as ShopConfiguration;
 
 describe('settings mapping', () => {
   it('fills every field and merges menu items into extra languages', () => {
     const form = toConfigForm(config);
-    expect(form.languages.alt1?.static_texts).toEqual({ about: 'Hoi', terms: '', privacy_policy: '', return_policy: '' });
+    expect(form.languages.alt1?.static_texts).toEqual({
+      about: 'Hoi',
+      terms: '',
+      privacy_policy: '',
+      return_policy: '',
+    });
     expect(form.languages.alt1?.menu_items).toEqual({ about: 'About' });
     expect(form.languages.alt2).toBeNull();
     expect(form.toggles.show_featured_products).toBe(false);

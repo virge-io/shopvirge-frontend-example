@@ -11,11 +11,18 @@ export default [
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
       // Generated DTOs must stay behind packages/core (NFR-14).
       'no-restricted-imports': [
         'error',
-        { paths: [{ name: '@shopvirge/shopvirge-client', message: 'Use @shopvirge-ce/core instead.' }] },
+        {
+          paths: [
+            { name: '@shopvirge/shopvirge-client', message: 'Use @shopvirge-ce/core instead.' },
+          ],
+        },
       ],
     },
   },

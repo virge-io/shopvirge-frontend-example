@@ -5,10 +5,18 @@ import type { Metadata } from 'next';
 
 import { env } from './env';
 
-export const absoluteUrl = (path: string) => `${env.siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
+export const absoluteUrl = (path: string) =>
+  `${env.siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
 
-const OG_LOCALE_REGION: Record<string, string> = { en: 'en_US', nl: 'nl_NL', de: 'de_DE', fr: 'fr_FR', es: 'es_ES' };
-export const ogLocale = (locale: string) => OG_LOCALE_REGION[locale] ?? `${locale}_${locale.toUpperCase()}`;
+const OG_LOCALE_REGION: Record<string, string> = {
+  en: 'en_US',
+  nl: 'nl_NL',
+  de: 'de_DE',
+  fr: 'fr_FR',
+  es: 'es_ES',
+};
+export const ogLocale = (locale: string) =>
+  OG_LOCALE_REGION[locale] ?? `${locale}_${locale.toUpperCase()}`;
 
 /**
  * Canonical + hreflang alternates (SF-24, SF-27). `pathFor` returns the path of the same page in
@@ -44,7 +52,10 @@ interface PageMetaInput {
 /** Title, description, OpenGraph and Twitter metadata for a page (SF-24, SF-28). */
 export function pageMetadata(input: PageMetaInput): Metadata {
   const { settings, locale, title, path } = input;
-  const description = (input.description || settings.name).replace(/\s+/g, ' ').trim().slice(0, 300);
+  const description = (input.description || settings.name)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
   return {
     title,
     description,
@@ -56,7 +67,9 @@ export function pageMetadata(input: PageMetaInput): Metadata {
       description,
       url: absoluteUrl(path),
       locale: ogLocale(locale),
-      alternateLocale: settings.languages.filter((l) => l.locale !== locale).map((l) => ogLocale(l.locale)),
+      alternateLocale: settings.languages
+        .filter((l) => l.locale !== locale)
+        .map((l) => ogLocale(l.locale)),
       ...(input.images?.length ? { images: input.images } : {}),
     },
     twitter: {

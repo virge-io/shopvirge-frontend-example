@@ -15,7 +15,13 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
       background_color: '#ffffff',
       theme_color: '#ffffff',
       icons: settings.logo
-        ? [{ src: imageUrl(settings.logo, { width: 512, height: 512 }), sizes: '512x512', type: 'image/png' }]
+        ? [
+            {
+              src: imageUrl(settings.logo, { width: 512, height: 512 }),
+              sizes: '512x512',
+              type: 'image/png',
+            },
+          ]
         : [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
     };
   } catch {

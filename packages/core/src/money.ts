@@ -5,7 +5,8 @@ export const CURRENCY = 'EUR';
 export const round2 = (value: number): Money => Math.round((value + Number.EPSILON) * 100) / 100;
 
 /** Gross price from a net price and VAT percentage (e.g. 21). */
-export const withVat = (exVat: Money, vatPercentage: number): Money => round2(exVat * (1 + vatPercentage / 100));
+export const withVat = (exVat: Money, vatPercentage: number): Money =>
+  round2(exVat * (1 + vatPercentage / 100));
 
 /** Net price from a gross price and VAT percentage. */
 export const withoutVat = (incVat: Money, vatPercentage: number): Money =>

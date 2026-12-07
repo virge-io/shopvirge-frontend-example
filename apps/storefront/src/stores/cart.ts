@@ -1,6 +1,12 @@
 'use client';
 
-import { addLine, cartItemCount, setQuantity, type CartLine, type PricePlan } from '@shopvirge-ce/core';
+import {
+  addLine,
+  cartItemCount,
+  setQuantity,
+  type CartLine,
+  type PricePlan,
+} from '@shopvirge-ce/core';
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -11,7 +17,12 @@ import { createJSONStorage, persist } from 'zustand/middleware';
  */
 interface CartState {
   lines: CartLine[];
-  add(product: { id: string; maxOne: boolean; stock: number | null }, quantity: number, plan: PricePlan, stockEnabled: boolean): void;
+  add(
+    product: { id: string; maxOne: boolean; stock: number | null },
+    quantity: number,
+    plan: PricePlan,
+    stockEnabled: boolean,
+  ): void;
   setQuantity(productId: string, plan: PricePlan, quantity: number): void;
   remove(productId: string, plan: PricePlan): void;
   replace(lines: CartLine[]): void;
@@ -24,8 +35,10 @@ export const useCart = create<CartState>()(
       lines: [],
       add: (product, quantity, plan, stockEnabled) =>
         set((s) => ({ lines: addLine(s.lines, product, quantity, plan, { stockEnabled }) })),
-      setQuantity: (productId, plan, quantity) => set((s) => ({ lines: setQuantity(s.lines, productId, plan, quantity) })),
-      remove: (productId, plan) => set((s) => ({ lines: setQuantity(s.lines, productId, plan, 0) })),
+      setQuantity: (productId, plan, quantity) =>
+        set((s) => ({ lines: setQuantity(s.lines, productId, plan, quantity) })),
+      remove: (productId, plan) =>
+        set((s) => ({ lines: setQuantity(s.lines, productId, plan, 0) })),
       replace: (lines) => set({ lines }),
       clear: () => set({ lines: [] }),
     }),

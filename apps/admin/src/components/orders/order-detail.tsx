@@ -3,9 +3,23 @@
 import type { OrderStatus } from '@shopvirge-ce/core';
 import { Button } from '@shopvirge-ce/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@shopvirge-ce/ui/components/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shopvirge-ce/ui/components/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@shopvirge-ce/ui/components/select';
 import { Separator } from '@shopvirge-ce/ui/components/separator';
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@shopvirge-ce/ui/components/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@shopvirge-ce/ui/components/table';
 import { ArrowLeft, Mail, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -105,14 +119,21 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                   {o.lines.map((l, i) => (
                     <TableRow key={`${l.productId}-${i}`}>
                       <TableCell>
-                        <Link href={`/products/${l.productId}`} className="font-medium hover:underline">
+                        <Link
+                          href={`/products/${l.productId}`}
+                          className="font-medium hover:underline"
+                        >
                           {l.productName}
                         </Link>
-                        {l.plan !== 'onetime' ? <p className="text-xs text-muted-foreground">{t(`plan.${l.plan}`)}</p> : null}
+                        {l.plan !== 'onetime' ? (
+                          <p className="text-muted-foreground text-xs">{t(`plan.${l.plan}`)}</p>
+                        ) : null}
                       </TableCell>
                       <TableCell className="text-end tabular-nums">{l.quantity}</TableCell>
                       <TableCell className="text-end tabular-nums">{fmt.money(l.price)}</TableCell>
-                      <TableCell className="text-end tabular-nums">{fmt.money(l.price * l.quantity)}</TableCell>
+                      <TableCell className="text-end tabular-nums">
+                        {fmt.money(l.price * l.quantity)}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -124,14 +145,18 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                   {o.shippingFee !== null ? (
                     <TableRow>
                       <TableCell colSpan={3}>{t('shipping')}</TableCell>
-                      <TableCell className="text-end tabular-nums">{fmt.money(o.shippingFee)}</TableCell>
+                      <TableCell className="text-end tabular-nums">
+                        {fmt.money(o.shippingFee)}
+                      </TableCell>
                     </TableRow>
                   ) : null}
                   <TableRow>
                     <TableCell colSpan={3} className="font-semibold">
                       {t('total')}
                     </TableCell>
-                    <TableCell className="text-end font-semibold tabular-nums">{fmt.money(o.total ?? subtotal + (o.shippingFee ?? 0))}</TableCell>
+                    <TableCell className="text-end font-semibold tabular-nums">
+                      {fmt.money(o.total ?? subtotal + (o.shippingFee ?? 0))}
+                    </TableCell>
                   </TableRow>
                 </TableFooter>
               </Table>
@@ -144,7 +169,10 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 <CardTitle>{t('statusLabel')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Select value={nextStatus ?? o.status} onValueChange={(v) => setNextStatus(v as OrderStatus)}>
+                <Select
+                  value={nextStatus ?? o.status}
+                  onValueChange={(v) => setNextStatus(v as OrderStatus)}
+                >
                   <SelectTrigger className="w-full" aria-label={t('statusLabel')}>
                     <SelectValue />
                   </SelectTrigger>
@@ -158,15 +186,25 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 </Select>
                 {nextStatus && nextStatus !== o.status ? (
                   <ConfirmDialog
-                    trigger={<Button className="w-full" disabled={setStatus.isPending}>{t('changeStatus')}</Button>}
-                    title={t('changeStatusTitle', { status: t(`status.${nextStatus as (typeof ORDER_STATUSES)[number]}`) })}
+                    trigger={
+                      <Button className="w-full" disabled={setStatus.isPending}>
+                        {t('changeStatus')}
+                      </Button>
+                    }
+                    title={t('changeStatusTitle', {
+                      status: t(`status.${nextStatus as (typeof ORDER_STATUSES)[number]}`),
+                    })}
                     description={t('changeStatusDescription')}
                     confirmLabel={t('changeStatus')}
                     destructive={nextStatus === 'cancelled'}
                     onConfirm={() => setStatus.mutate(nextStatus)}
                   />
                 ) : null}
-                {o.completedAt ? <p className="text-sm text-muted-foreground">{t('completedAt', { date: fmt.dateTime(o.completedAt) })}</p> : null}
+                {o.completedAt ? (
+                  <p className="text-muted-foreground text-sm">
+                    {t('completedAt', { date: fmt.dateTime(o.completedAt) })}
+                  </p>
+                ) : null}
               </CardContent>
             </Card>
 
@@ -176,7 +214,10 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 {o.customerEmail ? (
-                  <a href={`mailto:${o.customerEmail}`} className="flex items-center gap-2 hover:underline">
+                  <a
+                    href={`mailto:${o.customerEmail}`}
+                    className="flex items-center gap-2 hover:underline"
+                  >
                     <Mail className="size-4" /> {o.customerEmail}
                   </a>
                 ) : (
@@ -187,19 +228,23 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                     <Separator />
                     <div>
                       <p className="font-medium">{t('notes')}</p>
-                      <p className="whitespace-pre-wrap text-muted-foreground">{o.notes}</p>
+                      <p className="text-muted-foreground whitespace-pre-wrap">{o.notes}</p>
                     </div>
                   </>
                 ) : null}
                 <Separator />
-                <p className="font-mono text-xs break-all text-muted-foreground">{o.id}</p>
+                <p className="text-muted-foreground font-mono text-xs break-all">{o.id}</p>
               </CardContent>
             </Card>
 
             {user.isAdmin ? (
               <ConfirmDialog
                 trigger={
-                  <Button variant="outline" className="w-full text-destructive" disabled={remove.isPending}>
+                  <Button
+                    variant="outline"
+                    className="text-destructive w-full"
+                    disabled={remove.isPending}
+                  >
                     <Trash2 /> {t('delete')}
                   </Button>
                 }

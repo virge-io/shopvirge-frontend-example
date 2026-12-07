@@ -17,17 +17,44 @@ export const STATIC_TEXTS = ['about', 'terms', 'privacy_policy', 'return_policy'
 export const ALT_SLOTS = ['alt1', 'alt2'] as const satisfies readonly LanguageSlot[];
 
 /** Content languages the shop can use; stored by English name, which the storefront maps to a locale. */
-export const LANGUAGE_CODES = ['en', 'nl', 'de', 'fr', 'es', 'it', 'pt', 'da', 'sv', 'nb', 'fi', 'pl', 'cs', 'tr', 'el', 'ar', 'he', 'ja', 'zh'];
-export const englishLanguageName = (code: string) => new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
+export const LANGUAGE_CODES = [
+  'en',
+  'nl',
+  'de',
+  'fr',
+  'es',
+  'it',
+  'pt',
+  'da',
+  'sv',
+  'nb',
+  'fi',
+  'pl',
+  'cs',
+  'tr',
+  'el',
+  'ar',
+  'he',
+  'ja',
+  'zh',
+];
+export const englishLanguageName = (code: string) =>
+  new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
 
 type LanguageBlock = NonNullable<ShopConfigForm['languages']['alt1']>;
 
 export function emptyLanguage(menuItems: Record<string, string> = {}): LanguageBlock {
-  return { language_name: '', menu_items: { ...menuItems }, static_texts: { about: '', terms: '', privacy_policy: '', return_policy: '' } };
+  return {
+    language_name: '',
+    menu_items: { ...menuItems },
+    static_texts: { about: '', terms: '', privacy_policy: '', return_policy: '' },
+  };
 }
 
 function language(block: unknown, menuItems?: Record<string, string>): LanguageBlock {
-  const b = (block ?? {}) as Partial<LanguageBlock> & { static_texts?: Partial<LanguageBlock['static_texts']> | null };
+  const b = (block ?? {}) as Partial<LanguageBlock> & {
+    static_texts?: Partial<LanguageBlock['static_texts']> | null;
+  };
   const texts: Partial<LanguageBlock['static_texts']> = b.static_texts ?? {};
   return {
     language_name: b.language_name ?? '',
@@ -88,7 +115,10 @@ export function toConfigForm(config: ShopConfiguration): ShopConfigForm {
       fixed_fee: typeof shipping.fixed_fee === 'number' ? shipping.fixed_fee : 0,
       vat_calculation_enabled: Boolean(shipping.vat_calculation_enabled),
       free_shipping_above_enabled: Boolean(shipping.free_shipping_above_enabled),
-      free_shipping_above_amount: typeof shipping.free_shipping_above_amount === 'number' ? shipping.free_shipping_above_amount : 0,
+      free_shipping_above_amount:
+        typeof shipping.free_shipping_above_amount === 'number'
+          ? shipping.free_shipping_above_amount
+          : 0,
     },
   };
 }
@@ -99,9 +129,17 @@ const orNull = (v: string | null | undefined) => (v && v.trim() ? v.trim() : nul
  * Form values → backend document. Starts from the stored document, so fields this form does not
  * edit (and fields added by newer backends) are kept as they are.
  */
-export function fromConfigForm(form: ShopConfigForm, original: ShopConfiguration): ShopConfiguration {
+export function fromConfigForm(
+  form: ShopConfigForm,
+  original: ShopConfiguration,
+): ShopConfiguration {
   const contact = Object.fromEntries(
-    Object.entries(form.contact).map(([k, v]) => [k, ['company', 'email', 'phone', 'address', 'zip_code', 'city'].includes(k) ? (v ?? '') : orNull(v as string | null)]),
+    Object.entries(form.contact).map(([k, v]) => [
+      k,
+      ['company', 'email', 'phone', 'address', 'zip_code', 'city'].includes(k)
+        ? (v ?? '')
+        : orNull(v as string | null),
+    ]),
   );
   return {
     ...original,
@@ -114,11 +152,17 @@ export function fromConfigForm(form: ShopConfigForm, original: ShopConfiguration
     languages: {
       ...original.languages,
       main: form.languages.main,
-      alt1: form.toggles.language_alt1_enabled ? (form.languages.alt1 ?? null) : (original.languages?.alt1 ?? null),
-      alt2: form.toggles.language_alt2_enabled ? (form.languages.alt2 ?? null) : (original.languages?.alt2 ?? null),
+      alt1: form.toggles.language_alt1_enabled
+        ? (form.languages.alt1 ?? null)
+        : (original.languages?.alt1 ?? null),
+      alt2: form.toggles.language_alt2_enabled
+        ? (form.languages.alt2 ?? null)
+        : (original.languages?.alt2 ?? null),
     },
     contact: { ...original.contact, ...contact },
     toggles: { ...original.toggles, ...form.toggles },
-    shipping: form.shipping ? { ...(original.shipping ?? {}), ...form.shipping } : original.shipping,
+    shipping: form.shipping
+      ? { ...(original.shipping ?? {}), ...form.shipping }
+      : original.shipping,
   } as ShopConfiguration;
 }

@@ -1,4 +1,10 @@
-import { adminMessages, DEFAULT_UI_LOCALE, isUiLocale, UI_LOCALES, type UiLocale } from '@shopvirge-ce/i18n';
+import {
+  adminMessages,
+  DEFAULT_UI_LOCALE,
+  isUiLocale,
+  UI_LOCALES,
+  type UiLocale,
+} from '@shopvirge-ce/i18n';
 import { cookies, headers } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
 

@@ -26,7 +26,9 @@ function makeQueryClient() {
         staleTime: 30_000,
         refetchOnWindowFocus: false,
         // Client errors (validation, not found, forbidden) do not get better by retrying.
-        retry: (count, error) => !(error instanceof ShopApiError && error.status >= 400 && error.status < 500) && count < 2,
+        retry: (count, error) =>
+          !(error instanceof ShopApiError && error.status >= 400 && error.status < 500) &&
+          count < 2,
       },
     },
   });

@@ -45,11 +45,17 @@ export function nativeLanguageName(locale: Locale): string {
   }
 }
 
-export function slotForLocale(languages: readonly ShopLanguage[], locale: Locale): LanguageSlot | null {
+export function slotForLocale(
+  languages: readonly ShopLanguage[],
+  locale: Locale,
+): LanguageSlot | null {
   return languages.find((l) => l.locale === locale)?.slot ?? null;
 }
 
-export function localeForSlot(languages: readonly ShopLanguage[], slot: LanguageSlot): Locale | null {
+export function localeForSlot(
+  languages: readonly ShopLanguage[],
+  slot: LanguageSlot,
+): Locale | null {
   return languages.find((l) => l.slot === slot)?.locale ?? null;
 }
 

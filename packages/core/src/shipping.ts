@@ -18,6 +18,7 @@ export function estimateShipping(
 ): ShippingEstimate {
   const threshold = settings.freeAboveEnabled ? settings.freeAboveAmount : null;
   if (!settings.enabled || !hasShippableItems) return { fee: 0, freeApplied: false, threshold };
-  if (threshold !== null && subtotalIncVat >= threshold) return { fee: 0, freeApplied: true, threshold };
+  if (threshold !== null && subtotalIncVat >= threshold)
+    return { fee: 0, freeApplied: true, threshold };
   return { fee: round2(settings.fixedFee), freeApplied: false, threshold };
 }

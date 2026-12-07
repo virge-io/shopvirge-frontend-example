@@ -18,7 +18,10 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export default async function OrderPage({ params, searchParams }: PageProps<'/[locale]/order/[orderId]'>) {
+export default async function OrderPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/order/[orderId]'>) {
   const { locale, orderId } = await params;
   setRequestLocale(locale);
   const query = await searchParams;
@@ -30,7 +33,11 @@ export default async function OrderPage({ params, searchParams }: PageProps<'/[l
   });
 
   let outcome: PaymentOutcome =
-    order.status === 'complete' ? 'succeeded' : order.status === 'cancelled' ? 'failed' : 'processing';
+    order.status === 'complete'
+      ? 'succeeded'
+      : order.status === 'cancelled'
+        ? 'failed'
+        : 'processing';
   if (order.status === 'pending' && str(query.payment_intent)) {
     outcome = await settlePayment({
       orderId,
@@ -42,8 +49,21 @@ export default async function OrderPage({ params, searchParams }: PageProps<'/[l
   }
 
   const view = {
-    succeeded: { icon: CircleCheck, className: 'text-success', title: t('successTitle'), body: t('successDescription', { number: order.number ?? '', email: order.customerEmail ?? '' }) },
-    failed: { icon: CircleX, className: 'text-destructive', title: t('failedTitle'), body: t('failedDescription') },
+    succeeded: {
+      icon: CircleCheck,
+      className: 'text-success',
+      title: t('successTitle'),
+      body: t('successDescription', {
+        number: order.number ?? '',
+        email: order.customerEmail ?? '',
+      }),
+    },
+    failed: {
+      icon: CircleX,
+      className: 'text-destructive',
+      title: t('failedTitle'),
+      body: t('failedDescription'),
+    },
     processing: { icon: Clock, className: 'text-warning', title: t('pendingTitle'), body: '' },
   }[outcome];
   const Icon = view.icon;

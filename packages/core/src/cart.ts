@@ -19,7 +19,10 @@ export interface CartLimits {
 }
 
 /** Maximum quantity allowed for a product, or `Infinity`. */
-export function maxQuantity(product: Pick<CatalogProduct, 'maxOne' | 'stock'>, limits: CartLimits): number {
+export function maxQuantity(
+  product: Pick<CatalogProduct, 'maxOne' | 'stock'>,
+  limits: CartLimits,
+): number {
   if (product.maxOne) return 1;
   if (limits.stockEnabled && product.stock !== null) return Math.max(0, product.stock);
   return Number.POSITIVE_INFINITY;
@@ -50,7 +53,12 @@ export function addLine(
   return [...lines, { productId: product.id, quantity: Math.min(max, quantity), plan }];
 }
 
-export function setQuantity(lines: readonly CartLine[], productId: string, plan: PricePlan, quantity: number): CartLine[] {
+export function setQuantity(
+  lines: readonly CartLine[],
+  productId: string,
+  plan: PricePlan,
+  quantity: number,
+): CartLine[] {
   if (quantity <= 0) return lines.filter((l) => !(l.productId === productId && l.plan === plan));
   return lines.map((l) => (l.productId === productId && l.plan === plan ? { ...l, quantity } : l));
 }
@@ -82,11 +90,17 @@ export function priceCart(
     priced.push({ ...line, quantity, product, unitPrice, lineTotal: round2(unitPrice * quantity) });
   }
   const subtotal = round2(priced.reduce((sum, l) => sum + l.lineTotal, 0));
-  return { lines: priced, removed, subtotal, hasShippable: priced.some((l) => l.product.shippable) };
+  return {
+    lines: priced,
+    removed,
+    subtotal,
+    hasShippable: priced.some((l) => l.product.shippable),
+  };
 }
 
 export const cartItemCount = (lines: readonly CartLine[]): number =>
   lines.reduce((n, l) => n + l.quantity, 0);
 
 /** Orders must use a single plan type (the backend creates one payment intent or subscription). */
-export const hasMixedPlans = (lines: readonly CartLine[]): boolean => new Set(lines.map((l) => l.plan)).size > 1;
+export const hasMixedPlans = (lines: readonly CartLine[]): boolean =>
+  new Set(lines.map((l) => l.plan)).size > 1;

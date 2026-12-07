@@ -210,12 +210,17 @@ export interface CatalogMapContext {
   now?: Date;
 }
 
-export function toCatalogProduct(dto: ProductResponseDto, ctx: CatalogMapContext = {}): CatalogProduct {
+export function toCatalogProduct(
+  dto: ProductResponseDto,
+  ctx: CatalogMapContext = {},
+): CatalogProduct {
   const vat = dto.tax_percentage ?? 0;
   const priceEx = num(dto.price);
   const discountEx = num(dto.discounted_price);
   const discountActive =
-    discountEx !== null && priceEx !== null && discountEx < priceEx &&
+    discountEx !== null &&
+    priceEx !== null &&
+    discountEx < priceEx &&
     isDiscountActive(dto.discounted_from, dto.discounted_to, ctx.now);
   const effectiveEx = discountActive ? discountEx : priceEx;
   const images = [dto.image_1, dto.image_2, dto.image_3, dto.image_4, dto.image_5, dto.image_6]
@@ -297,7 +302,9 @@ export function toProduct(dto: ProductWithDefaultPrice): Product {
     featured: dto.featured,
     isNew: dto.new_product,
     orderNumber: dto.order_number ?? 0,
-    images: [dto.image_1, dto.image_2, dto.image_3, dto.image_4, dto.image_5, dto.image_6].map(imageKey),
+    images: [dto.image_1, dto.image_2, dto.image_3, dto.image_4, dto.image_5, dto.image_6].map(
+      imageKey,
+    ),
     modifiedAt: dto.modified_at ?? null,
   };
 }
@@ -379,7 +386,11 @@ export function toAttribute(dto: AttributeWithOptionsSchema): Attribute {
     key: dto.name,
     unit: dto.unit ?? null,
     name: dto.translation ? pickTranslations(dto.translation, 'name') : { main: dto.name },
-    options: (dto.options ?? []).map((o) => ({ id: o.id, attributeId: o.attribute_id, valueKey: o.value_key })),
+    options: (dto.options ?? []).map((o) => ({
+      id: o.id,
+      attributeId: o.attribute_id,
+      valueKey: o.value_key,
+    })),
   };
 }
 
@@ -400,7 +411,11 @@ function toOrderLine(dto: OrderItem_Output): OrderLine {
   };
 }
 
-export function toOrder(dto: OrderSchema | (Omit<OrderSchema, 'shop_name' | 'order_info'> & { order_info?: OrderItem_Output[] })): Order {
+export function toOrder(
+  dto:
+    | OrderSchema
+    | (Omit<OrderSchema, 'shop_name' | 'order_info'> & { order_info?: OrderItem_Output[] }),
+): Order {
   return {
     id: dto.id,
     number: dto.customer_order_id ?? null,
@@ -455,7 +470,11 @@ export function toRestoreResult(dto: RestoreReport): RestoreResult {
     newRevisionNo: dto.new_revision_no ?? null,
     skippedFields: dto.skipped_fields ?? [],
     warnings: dto.warnings ?? [],
-    unresolved: (dto.unresolved ?? []).map((u) => ({ kind: u.kind, id: u.id ?? null, name: u.name ?? null })),
+    unresolved: (dto.unresolved ?? []).map((u) => ({
+      kind: u.kind,
+      id: u.id ?? null,
+      name: u.name ?? null,
+    })),
   };
 }
 

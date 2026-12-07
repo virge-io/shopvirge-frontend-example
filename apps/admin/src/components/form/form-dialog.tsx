@@ -1,7 +1,14 @@
 'use client';
 
 import { Button } from '@shopvirge-ce/ui/components/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@shopvirge-ce/ui/components/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@shopvirge-ce/ui/components/dialog';
 import { Form } from '@shopvirge-ce/ui/components/form';
 import { ScrollArea } from '@shopvirge-ce/ui/components/scroll-area';
 import { Loader2 } from 'lucide-react';
@@ -49,7 +56,8 @@ export function FormDialog<TInput extends FieldValues, TOutput>({
                 {t('cancel')}
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending ? <Loader2 className="animate-spin" /> : null} {pending ? t('saving') : t('save')}
+                {pending ? <Loader2 className="animate-spin" /> : null}{' '}
+                {pending ? t('saving') : t('save')}
               </Button>
             </DialogFooter>
           </form>

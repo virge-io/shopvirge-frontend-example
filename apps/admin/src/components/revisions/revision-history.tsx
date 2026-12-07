@@ -3,7 +3,13 @@
 import type { RestoreResult, Revision, RevisionEntityType } from '@shopvirge-ce/core';
 import { Badge } from '@shopvirge-ce/ui/components/badge';
 import { Button } from '@shopvirge-ce/ui/components/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shopvirge-ce/ui/components/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@shopvirge-ce/ui/components/card';
 import { RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -33,14 +39,24 @@ export function useRestoreFeedback() {
     if (!result.restored) toast.info(t('nothingToRestore'));
     else if (result.warnings.length || result.skippedFields.length || result.unresolved.length)
       toast.warning(t('restoredWithWarnings'), {
-        description: [...result.warnings, ...result.unresolved.map((u) => `${u.kind}: ${u.name ?? u.id ?? '?'}`)].join(' · ') || undefined,
+        description:
+          [
+            ...result.warnings,
+            ...result.unresolved.map((u) => `${u.kind}: ${u.name ?? u.id ?? '?'}`),
+          ].join(' · ') || undefined,
       });
     else toast.success(t('restored', { no: result.newRevisionNo ?? '' }));
   };
 }
 
 /** Change history of one entity with diffs and restore (BF-27). */
-export function RevisionHistory({ entityType, entityId }: { entityType: RevisionEntityType; entityId: string }) {
+export function RevisionHistory({
+  entityType,
+  entityId,
+}: {
+  entityType: RevisionEntityType;
+  entityId: string;
+}) {
   const t = useTranslations('revisions');
   const { api } = useAdmin();
   const fmt = useFormat();
@@ -50,7 +66,14 @@ export function RevisionHistory({ entityType, entityId }: { entityType: Revision
 
   const restore = useAdminMutation({
     mutationFn: (rev: Revision) => api.revisions.restore(entityType, entityId, rev.revisionNo),
-    invalidate: [qk.allRevisions, qk.allProducts, qk.categories, qk.tags, qk.attributes, ...(entityType === 'product' ? [qk.product(entityId)] : [])],
+    invalidate: [
+      qk.allRevisions,
+      qk.allProducts,
+      qk.categories,
+      qk.tags,
+      qk.attributes,
+      ...(entityType === 'product' ? [qk.product(entityId)] : []),
+    ],
     success: false,
     onSuccess: feedback,
   });
@@ -64,17 +87,25 @@ export function RevisionHistory({ entityType, entityId }: { entityType: Revision
         <CardDescription>{t('historyDescription')}</CardDescription>
       </CardHeader>
       <CardContent>
-        {revisions.error ? <ErrorState error={revisions.error} onRetry={() => revisions.refetch()} /> : null}
+        {revisions.error ? (
+          <ErrorState error={revisions.error} onRetry={() => revisions.refetch()} />
+        ) : null}
         {revisions.isPending ? (
           <LoadingRows rows={3} />
         ) : list.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('noHistory')}</p>
+          <p className="text-muted-foreground text-sm">{t('noHistory')}</p>
         ) : (
           <ol className="divide-y">
             {list.map((rev, i) => (
               <li key={rev.id} className="flex flex-wrap items-center gap-2 py-2">
-                <span className="w-10 font-mono text-sm text-muted-foreground">#{rev.revisionNo}</span>
-                <Badge variant="outline">{t(`action.${(['create', 'update', 'delete', 'restore', 'baseline'] as const).find((a) => a === rev.action) ?? 'update'}`)}</Badge>
+                <span className="text-muted-foreground w-10 font-mono text-sm">
+                  #{rev.revisionNo}
+                </span>
+                <Badge variant="outline">
+                  {t(
+                    `action.${(['create', 'update', 'delete', 'restore', 'baseline'] as const).find((a) => a === rev.action) ?? 'update'}`,
+                  )}
+                </Badge>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {actor(rev.createdBy)} · {fmt.dateTime(rev.createdAt)}
                 </span>

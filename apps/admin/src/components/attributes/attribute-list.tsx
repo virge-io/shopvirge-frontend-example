@@ -4,7 +4,14 @@ import type { Attribute } from '@shopvirge-ce/core';
 import { attributeFormSchema, type AttributeForm } from '@shopvirge-ce/core/schemas';
 import { Badge } from '@shopvirge-ce/ui/components/badge';
 import { Button } from '@shopvirge-ce/ui/components/button';
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@shopvirge-ce/ui/components/card';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@shopvirge-ce/ui/components/card';
 import { Input } from '@shopvirge-ce/ui/components/input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
@@ -39,13 +46,31 @@ export function AttributeList() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} actions={<Button size="sm" onClick={() => setEditing('new')}><Plus /> {t('new')}</Button>} />
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Button size="sm" onClick={() => setEditing('new')}>
+            <Plus /> {t('new')}
+          </Button>
+        }
+      />
       <PageBody>
-        {attributes.error ? <ErrorState error={attributes.error} onRetry={() => attributes.refetch()} /> : null}
+        {attributes.error ? (
+          <ErrorState error={attributes.error} onRetry={() => attributes.refetch()} />
+        ) : null}
         {attributes.isPending ? (
           <LoadingRows />
         ) : attributes.data?.length === 0 ? (
-          <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} action={<Button onClick={() => setEditing('new')}><Plus /> {t('new')}</Button>} />
+          <EmptyState
+            title={t('emptyTitle')}
+            description={t('emptyDescription')}
+            action={
+              <Button onClick={() => setEditing('new')}>
+                <Plus /> {t('new')}
+              </Button>
+            }
+          />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {attributes.data?.map((attr) => (
@@ -53,18 +78,31 @@ export function AttributeList() {
                 <CardHeader>
                   <CardTitle>
                     {attr.name.main}
-                    {attr.unit ? <span className="font-normal text-muted-foreground"> ({attr.unit})</span> : null}
+                    {attr.unit ? (
+                      <span className="text-muted-foreground font-normal"> ({attr.unit})</span>
+                    ) : null}
                   </CardTitle>
                   <CardDescription>
                     <code className="text-xs">{attr.key}</code>
                   </CardDescription>
                   <CardAction className="flex gap-1">
-                    <Button variant="ghost" size="icon" className="size-8" onClick={() => setEditing(attr)} aria-label={tc('edit')}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-8"
+                      onClick={() => setEditing(attr)}
+                      aria-label={tc('edit')}
+                    >
                       <Pencil />
                     </Button>
                     <ConfirmDialog
                       trigger={
-                        <Button variant="ghost" size="icon" className="size-8" aria-label={tc('delete')}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          aria-label={tc('delete')}
+                        >
                           <Trash2 />
                         </Button>
                       }
@@ -82,7 +120,12 @@ export function AttributeList() {
           </div>
         )}
       </PageBody>
-      {editing ? <AttributeDialog attribute={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <AttributeDialog
+          attribute={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
     </>
   );
 }
@@ -103,19 +146,29 @@ function OptionEditor({ attribute }: { attribute: Attribute }) {
     success: false,
   });
   const trimmed = value.trim();
-  const duplicate = attribute.options.some((o) => o.valueKey.toLowerCase() === trimmed.toLowerCase());
+  const duplicate = attribute.options.some(
+    (o) => o.valueKey.toLowerCase() === trimmed.toLowerCase(),
+  );
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-1.5">
         {attribute.options.map((o) => (
           <Badge key={o.id} variant="secondary" className="gap-1 pe-1">
             {o.valueKey}
-            <button type="button" className="rounded-full p-0.5 hover:bg-background/60" onClick={() => remove.mutate(o.id)} aria-label={t('removeOption', { value: o.valueKey })} disabled={remove.isPending}>
+            <button
+              type="button"
+              className="hover:bg-background/60 rounded-full p-0.5"
+              onClick={() => remove.mutate(o.id)}
+              aria-label={t('removeOption', { value: o.valueKey })}
+              disabled={remove.isPending}
+            >
               <X className="size-3" />
             </button>
           </Badge>
         ))}
-        {attribute.options.length === 0 ? <p className="text-sm text-muted-foreground">{t('noOptions')}</p> : null}
+        {attribute.options.length === 0 ? (
+          <p className="text-muted-foreground text-sm">{t('noOptions')}</p>
+        ) : null}
       </div>
       <form
         className="flex gap-2"
@@ -124,17 +177,35 @@ function OptionEditor({ attribute }: { attribute: Attribute }) {
           if (trimmed && !duplicate) add.mutate(trimmed);
         }}
       >
-        <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={t('newOption')} aria-label={t('newOption')} className="h-8" aria-invalid={duplicate || undefined} />
-        <Button type="submit" size="sm" variant="outline" disabled={!trimmed || duplicate || add.isPending}>
+        <Input
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={t('newOption')}
+          aria-label={t('newOption')}
+          className="h-8"
+          aria-invalid={duplicate || undefined}
+        />
+        <Button
+          type="submit"
+          size="sm"
+          variant="outline"
+          disabled={!trimmed || duplicate || add.isPending}
+        >
           <Plus /> {t('addOption')}
         </Button>
       </form>
-      {duplicate ? <p className="text-sm text-destructive">{t('duplicateOption')}</p> : null}
+      {duplicate ? <p className="text-destructive text-sm">{t('duplicateOption')}</p> : null}
     </div>
   );
 }
 
-function AttributeDialog({ attribute, onClose }: { attribute: Attribute | null; onClose: () => void }) {
+function AttributeDialog({
+  attribute,
+  onClose,
+}: {
+  attribute: Attribute | null;
+  onClose: () => void;
+}) {
   const t = useTranslations('attributes');
   const { api } = useAdmin();
   const languages = useShopLanguages();
@@ -143,12 +214,20 @@ function AttributeDialog({ attribute, onClose }: { attribute: Attribute | null; 
     defaultValues: {
       key: attribute?.key ?? '',
       unit: attribute?.unit ?? '',
-      name: { main: attribute?.name.main ?? '', alt1: attribute?.name.alt1 ?? '', alt2: attribute?.name.alt2 ?? '' },
+      name: {
+        main: attribute?.name.main ?? '',
+        alt1: attribute?.name.alt1 ?? '',
+        alt2: attribute?.name.alt2 ?? '',
+      },
     },
   });
   const save = useAdminMutation({
     mutationFn: async (values: AttributeForm) => {
-      const input = { key: values.key, unit: values.unit?.trim() || null, name: fromFormText(values.name) };
+      const input = {
+        key: values.key,
+        unit: values.unit?.trim() || null,
+        name: fromFormText(values.name),
+      };
       if (attribute) await api.attributes.update(attribute.id, input);
       else await api.attributes.create(input);
     },
@@ -156,8 +235,18 @@ function AttributeDialog({ attribute, onClose }: { attribute: Attribute | null; 
     onSuccess: onClose,
   });
   return (
-    <FormDialog open onOpenChange={(o) => !o && onClose()} title={attribute ? t('edit') : t('new')} form={form} onSubmit={(v) => save.mutate(v)} pending={save.isPending}>
-      <TranslationFields<FormInput> languages={languages} fields={[{ name: 'name', label: t('name') }]} />
+    <FormDialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={attribute ? t('edit') : t('new')}
+      form={form}
+      onSubmit={(v) => save.mutate(v)}
+      pending={save.isPending}
+    >
+      <TranslationFields<FormInput>
+        languages={languages}
+        fields={[{ name: 'name', label: t('name') }]}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField<FormInput> name="key" label={t('key')} description={t('keyDescription')} />
         <TextField<FormInput> name="unit" label={t('unit')} description={t('unitDescription')} />

@@ -15,8 +15,14 @@ import { ThemeToggle } from './theme-toggle';
 
 export async function SiteHeader({ ctx }: { ctx: LocaleContext }) {
   const { settings, locale, slot } = ctx;
-  const [t, tc, tCat] = await Promise.all([getTranslations('nav'), getTranslations('common'), getTranslations('catalog')]);
-  const categories = settings.toggles.showNavCategories ? (await getCategories(slot)).slice(0, 5) : [];
+  const [t, tc, tCat] = await Promise.all([
+    getTranslations('nav'),
+    getTranslations('common'),
+    getTranslations('catalog'),
+  ]);
+  const categories = settings.toggles.showNavCategories
+    ? (await getCategories(slot)).slice(0, 5)
+    : [];
   const links = [
     { href: routes.home(locale), label: t('home') },
     { href: routes.products(locale), label: t('products') },
@@ -24,7 +30,10 @@ export async function SiteHeader({ ctx }: { ctx: LocaleContext }) {
   ];
   return (
     <header className="bg-background/90 supports-[backdrop-filter]:bg-background/70 sticky top-0 z-40 border-b backdrop-blur">
-      <a href="#main" className="focus:bg-background sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:p-2">
+      <a
+        href="#main"
+        className="focus:bg-background sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:p-2"
+      >
         {t('skipToContent')}
       </a>
       <div className="container mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
@@ -32,7 +41,11 @@ export async function SiteHeader({ ctx }: { ctx: LocaleContext }) {
         <Link href={routes.home(locale)} className="flex shrink-0 items-center gap-2 font-semibold">
           {settings.logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- logo host is deployment specific
-            <img src={imageUrl(settings.logo, { height: 64 })} alt={settings.name} className="h-8 w-auto" />
+            <img
+              src={imageUrl(settings.logo, { height: 64 })}
+              alt={settings.name}
+              className="h-8 w-auto"
+            />
           ) : null}
           {settings.toggles.showShopName || !settings.logo ? <span>{settings.name}</span> : null}
         </Link>
@@ -45,7 +58,11 @@ export async function SiteHeader({ ctx }: { ctx: LocaleContext }) {
         </nav>
         <div className="ms-auto hidden w-64 sm:block">
           <Suspense>
-            <SearchBox action={routes.products(locale)} placeholder={tCat('searchPlaceholder')} label={tc('search')} />
+            <SearchBox
+              action={routes.products(locale)}
+              placeholder={tCat('searchPlaceholder')}
+              label={tc('search')}
+            />
           </Suspense>
         </div>
         <div className="ms-auto flex items-center gap-1 sm:ms-0">
@@ -53,7 +70,10 @@ export async function SiteHeader({ ctx }: { ctx: LocaleContext }) {
             <LanguageSwitcher
               current={locale}
               label={tc('language')}
-              languages={settings.languages.map((l) => ({ locale: l.locale, label: nativeLanguageName(l.locale) }))}
+              languages={settings.languages.map((l) => ({
+                locale: l.locale,
+                label: nativeLanguageName(l.locale),
+              }))}
             />
           </Suspense>
           <ThemeToggle label={tc('theme')} />
@@ -62,7 +82,11 @@ export async function SiteHeader({ ctx }: { ctx: LocaleContext }) {
       </div>
       <div className="px-4 pb-3 sm:hidden">
         <Suspense>
-          <SearchBox action={routes.products(locale)} placeholder={tCat('searchPlaceholder')} label={tc('search')} />
+          <SearchBox
+            action={routes.products(locale)}
+            placeholder={tCat('searchPlaceholder')}
+            label={tc('search')}
+          />
         </Suspense>
       </div>
     </header>

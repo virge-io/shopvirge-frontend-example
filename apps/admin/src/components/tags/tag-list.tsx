@@ -51,7 +51,8 @@ export function TagList() {
           accessorFn: (tag) => tag.name[l.slot] ?? '',
           header: l.name,
           meta: { label: l.name },
-          cell: ({ getValue }) => (getValue() as string) || <span className="text-muted-foreground">—</span>,
+          cell: ({ getValue }) =>
+            (getValue() as string) || <span className="text-muted-foreground">—</span>,
         })),
       {
         id: 'key',
@@ -68,7 +69,13 @@ export function TagList() {
         meta: { className: 'w-24' },
         cell: ({ row }) => (
           <div className="flex justify-end gap-1">
-            <Button variant="ghost" size="icon" className="size-8" onClick={() => setEditing(row.original)} aria-label={tc('edit')}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              onClick={() => setEditing(row.original)}
+              aria-label={tc('edit')}
+            >
               <Pencil />
             </Button>
             <ConfirmDialog
@@ -90,18 +97,42 @@ export function TagList() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} actions={<Button size="sm" onClick={() => setEditing('new')}><Plus /> {t('new')}</Button>} />
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Button size="sm" onClick={() => setEditing('new')}>
+            <Plus /> {t('new')}
+          </Button>
+        }
+      />
       <PageBody>
         {tags.error ? <ErrorState error={tags.error} onRetry={() => tags.refetch()} /> : null}
         {tags.isPending ? (
           <LoadingRows />
         ) : tags.data?.length === 0 ? (
-          <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} action={<Button onClick={() => setEditing('new')}><Plus /> {t('new')}</Button>} />
+          <EmptyState
+            title={t('emptyTitle')}
+            description={t('emptyDescription')}
+            action={
+              <Button onClick={() => setEditing('new')}>
+                <Plus /> {t('new')}
+              </Button>
+            }
+          />
         ) : (
-          <DataTable data={tags.data ?? []} columns={columns} getRowId={(tag) => tag.id} initialSorting={[{ id: 'name', desc: false }]} onRowClick={setEditing} />
+          <DataTable
+            data={tags.data ?? []}
+            columns={columns}
+            getRowId={(tag) => tag.id}
+            initialSorting={[{ id: 'name', desc: false }]}
+            onRowClick={setEditing}
+          />
         )}
       </PageBody>
-      {editing ? <TagDialog tag={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <TagDialog tag={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
+      ) : null}
     </>
   );
 }
@@ -112,11 +143,17 @@ function TagDialog({ tag, onClose }: { tag: Tag | null; onClose: () => void }) {
   const languages = useShopLanguages();
   const form = useForm<FormInput, unknown, TagForm>({
     resolver: zodResolver(tagFormSchema),
-    defaultValues: { key: tag?.key ?? '', name: { main: tag?.name.main ?? '', alt1: tag?.name.alt1 ?? '', alt2: tag?.name.alt2 ?? '' } },
+    defaultValues: {
+      key: tag?.key ?? '',
+      name: { main: tag?.name.main ?? '', alt1: tag?.name.alt1 ?? '', alt2: tag?.name.alt2 ?? '' },
+    },
   });
   const save = useAdminMutation({
     mutationFn: async (values: TagForm) => {
-      const input = { key: values.key || slugify(values.name.main), name: fromFormText(values.name) };
+      const input = {
+        key: values.key || slugify(values.name.main),
+        name: fromFormText(values.name),
+      };
       if (tag) await api.tags.update(tag.id, input);
       else await api.tags.create(input);
     },
@@ -124,8 +161,18 @@ function TagDialog({ tag, onClose }: { tag: Tag | null; onClose: () => void }) {
     onSuccess: onClose,
   });
   return (
-    <FormDialog open onOpenChange={(o) => !o && onClose()} title={tag ? t('edit') : t('new')} form={form} onSubmit={(v) => save.mutate(v)} pending={save.isPending}>
-      <TranslationFields<FormInput> languages={languages} fields={[{ name: 'name', label: t('name') }]} />
+    <FormDialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={tag ? t('edit') : t('new')}
+      form={form}
+      onSubmit={(v) => save.mutate(v)}
+      pending={save.isPending}
+    >
+      <TranslationFields<FormInput>
+        languages={languages}
+        fields={[{ name: 'name', label: t('name') }]}
+      />
       <TextField<FormInput> name="key" label={t('key')} description={t('keyDescription')} />
     </FormDialog>
   );

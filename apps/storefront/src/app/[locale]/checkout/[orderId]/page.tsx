@@ -17,7 +17,10 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function CheckoutPage({ params }: PageProps<'/[locale]/checkout/[orderId]'>) {
   const { locale, orderId } = await params;
   setRequestLocale(locale);
-  const [{ settings }, t] = await Promise.all([getLocaleContext(locale), getTranslations('checkout')]);
+  const [{ settings }, t] = await Promise.all([
+    getLocaleContext(locale),
+    getTranslations('checkout'),
+  ]);
   const order = await storefrontApi()
     .order(orderId)
     .catch((err: unknown) => {
@@ -31,7 +34,11 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
       <Card>
         <CardHeader>
           <CardTitle>{t('title')}</CardTitle>
-          {order.number ? <p className="text-muted-foreground text-sm">{t('orderNumber', { number: order.number })}</p> : null}
+          {order.number ? (
+            <p className="text-muted-foreground text-sm">
+              {t('orderNumber', { number: order.number })}
+            </p>
+          ) : null}
         </CardHeader>
         <CardContent>
           {settings.stripePublicKey ? (
@@ -44,13 +51,19 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
               cartUrl={routes.cart(locale)}
             />
           ) : (
-            <Alert><AlertDescription>{t('notConfigured')}</AlertDescription></Alert>
+            <Alert>
+              <AlertDescription>{t('notConfigured')}</AlertDescription>
+            </Alert>
           )}
         </CardContent>
       </Card>
       <Card className="h-fit">
-        <CardHeader><CardTitle className="text-base">{t('summary')}</CardTitle></CardHeader>
-        <CardContent><OrderSummary order={order} locale={locale} /></CardContent>
+        <CardHeader>
+          <CardTitle className="text-base">{t('summary')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <OrderSummary order={order} locale={locale} />
+        </CardContent>
       </Card>
     </div>
   );

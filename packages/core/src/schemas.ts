@@ -24,7 +24,11 @@ const requiredText = z.string().trim().min(1, V.required);
 const money = z.number({ error: V.positive }).nonnegative(V.positive);
 const optionalMoney = money.nullable();
 
-export const translationsSchema = z.object({ main: requiredText, alt1: optionalText, alt2: optionalText });
+export const translationsSchema = z.object({
+  main: requiredText,
+  alt1: optionalText,
+  alt2: optionalText,
+});
 export const optionalTranslationsSchema = z.object({
   main: z.string().trim().default(''),
   alt1: optionalText,
@@ -66,14 +70,24 @@ export const productFormSchema = z
     tagIds: z.array(z.string()),
     attributeOptionIds: z.array(z.string()),
   })
-  .refine((v) => v.priceExVat !== null || v.recurringMonthlyExVat !== null || v.recurringYearlyExVat !== null, {
-    message: V.required,
-    path: ['priceExVat'],
-  })
-  .refine((v) => v.discountedPriceExVat === null || v.priceExVat === null || v.discountedPriceExVat < v.priceExVat, {
-    message: V.discount,
-    path: ['discountedPriceExVat'],
-  })
+  .refine(
+    (v) =>
+      v.priceExVat !== null || v.recurringMonthlyExVat !== null || v.recurringYearlyExVat !== null,
+    {
+      message: V.required,
+      path: ['priceExVat'],
+    },
+  )
+  .refine(
+    (v) =>
+      v.discountedPriceExVat === null ||
+      v.priceExVat === null ||
+      v.discountedPriceExVat < v.priceExVat,
+    {
+      message: V.discount,
+      path: ['discountedPriceExVat'],
+    },
+  )
   .refine((v) => !v.discountedFrom || !v.discountedTo || v.discountedFrom <= v.discountedTo, {
     message: V.dateRange,
     path: ['discountedTo'],
@@ -85,18 +99,30 @@ export const categoryFormSchema = z.object({
   description: optionalTranslationsSchema,
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, V.color),
   icon: z.string().nullable(),
-  images: z.object({ main: z.string().optional(), alt1: z.string().optional(), alt2: z.string().optional() }),
+  images: z.object({
+    main: z.string().optional(),
+    alt1: z.string().optional(),
+    alt2: z.string().optional(),
+  }),
 });
 export type CategoryForm = z.infer<typeof categoryFormSchema>;
 
 export const tagFormSchema = z.object({
-  key: z.string().trim().regex(/^[a-z0-9-]*$/, V.key).default(''),
+  key: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9-]*$/, V.key)
+    .default(''),
   name: translationsSchema,
 });
 export type TagForm = z.infer<typeof tagFormSchema>;
 
 export const attributeFormSchema = z.object({
-  key: z.string().trim().min(1, V.required).regex(/^[a-z0-9_-]+$/, V.key),
+  key: z
+    .string()
+    .trim()
+    .min(1, V.required)
+    .regex(/^[a-z0-9_-]+$/, V.key),
   unit: z.string().trim().nullable(),
   name: translationsSchema,
 });
@@ -156,7 +182,13 @@ export const shopConfigSchema = z.object({
     tiktok: optionalUrl,
   }),
   toggles: z.record(z.string(), z.boolean()),
-  legal: z.object({ kvk_number: z.string().nullable().optional(), btw_number: z.string().nullable().optional() }).nullable().optional(),
+  legal: z
+    .object({
+      kvk_number: z.string().nullable().optional(),
+      btw_number: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   shipping: z
     .object({
       enabled: z.boolean().optional(),

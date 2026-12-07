@@ -8,11 +8,24 @@ import { Price } from '@/components/price';
 import { routes } from '@/lib/routes';
 import { imageUrl } from '@/lib/shop';
 
-export async function ProductCard({ product, locale, priority }: { product: CatalogProduct; locale: string; priority?: boolean }) {
+export async function ProductCard({
+  product,
+  locale,
+  priority,
+}: {
+  product: CatalogProduct;
+  locale: string;
+  priority?: boolean;
+}) {
   const t = await getTranslations('product');
   const image = product.images[0];
   const price = product.price ?? product.recurringMonthly ?? product.recurringYearly;
-  const suffix = product.price === null ? (product.recurringMonthly !== null ? t('perMonth') : t('perYear')) : undefined;
+  const suffix =
+    product.price === null
+      ? product.recurringMonthly !== null
+        ? t('perMonth')
+        : t('perYear')
+      : undefined;
   return (
     <Link
       href={routes.product(locale, product)}
@@ -44,7 +57,14 @@ export async function ProductCard({ product, locale, priority }: { product: Cata
         <span className="text-muted-foreground text-xs">{product.categoryName}</span>
         <h3 className="line-clamp-2 font-medium">{product.name}</h3>
         <div className="mt-auto pt-2">
-          {price !== null ? <Price amount={price} compareAt={product.compareAtPrice} locale={locale} suffix={suffix} /> : null}
+          {price !== null ? (
+            <Price
+              amount={price}
+              compareAt={product.compareAtPrice}
+              locale={locale}
+              suffix={suffix}
+            />
+          ) : null}
         </div>
       </div>
     </Link>

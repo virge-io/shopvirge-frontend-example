@@ -19,13 +19,18 @@ export interface ChecklistInput {
 const MIN_LEGAL_TEXT_LENGTH = 60;
 
 /** Launch checklist (BF-10). Status is derived from shop data, never stored. */
-export function computeChecklist({ config, stripePublicKey, categoryCount, productCount }: ChecklistInput): ChecklistItem[] {
+export function computeChecklist({
+  config,
+  stripePublicKey,
+  categoryCount,
+  productCount,
+}: ChecklistInput): ChecklistItem[] {
   const texts = config.languages?.main?.static_texts;
   const legalDone = Boolean(
     texts &&
-      [texts.terms, texts.privacy_policy, texts.return_policy].every(
-        (t) => (t ?? '').trim().length >= MIN_LEGAL_TEXT_LENGTH,
-      ),
+    [texts.terms, texts.privacy_policy, texts.return_policy].every(
+      (t) => (t ?? '').trim().length >= MIN_LEGAL_TEXT_LENGTH,
+    ),
   );
   return [
     { id: 'legal-texts', done: legalDone, href: '/settings#texts' },

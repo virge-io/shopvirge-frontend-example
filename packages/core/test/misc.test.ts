@@ -33,10 +33,14 @@ describe('money & slug', () => {
 
 describe('images', () => {
   it('resolves direct and serverless image handler URLs', () => {
-    expect(createImageUrlResolver({ mode: 'direct', baseUrl: 'http://s3/images/' })('s/a.jpg')).toBe(
-      'http://s3/images/s/a.jpg',
-    );
-    const sih = createImageUrlResolver({ mode: 'serverless-image-handler', baseUrl: 'https://cdn', bucket: 'b' });
+    expect(
+      createImageUrlResolver({ mode: 'direct', baseUrl: 'http://s3/images/' })('s/a.jpg'),
+    ).toBe('http://s3/images/s/a.jpg');
+    const sih = createImageUrlResolver({
+      mode: 'serverless-image-handler',
+      baseUrl: 'https://cdn',
+      bucket: 'b',
+    });
     const url = sih('s/a.jpg', { width: 100 });
     expect(JSON.parse(Buffer.from(url.split('/').pop()!, 'base64').toString())).toMatchObject({
       bucket: 'b',
@@ -52,7 +56,9 @@ describe('checklist', () => {
     const long = 'x'.repeat(80);
     const items = computeChecklist({
       config: {
-        languages: { main: { static_texts: { terms: long, privacy_policy: long, return_policy: long } } },
+        languages: {
+          main: { static_texts: { terms: long, privacy_policy: long, return_policy: long } },
+        },
         google_analytics_id: null,
       } as never,
       stripePublicKey: 'pk_test_1',

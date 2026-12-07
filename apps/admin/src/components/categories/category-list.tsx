@@ -7,7 +7,14 @@ import { Checkbox } from '@shopvirge-ce/ui/components/checkbox';
 import { FormControl, FormField, FormItem, FormLabel } from '@shopvirge-ce/ui/components/form';
 import { Input } from '@shopvirge-ce/ui/components/input';
 import { Label } from '@shopvirge-ce/ui/components/label';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@shopvirge-ce/ui/components/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@shopvirge-ce/ui/components/table';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowDown, ArrowUp, ImageOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -22,12 +29,22 @@ import { FieldMessage, TranslationFields } from '@/components/form/fields';
 import { FormDialog } from '@/components/form/form-dialog';
 import { ImageUpload } from '@/components/form/image-field';
 import { fromFormText } from '@/components/products/product-form-mapping';
-import { qk, useAdminMutation, useCategories, useProducts, useShopLanguages } from '@/hooks/queries';
+import {
+  qk,
+  useAdminMutation,
+  useCategories,
+  useProducts,
+  useShopLanguages,
+} from '@/hooks/queries';
 import { useAdmin } from '@/lib/admin-context';
 
 type FormInput = z.input<typeof categoryFormSchema>;
 
-const text = (t?: { main: string; alt1?: string; alt2?: string }) => ({ main: t?.main ?? '', alt1: t?.alt1 ?? '', alt2: t?.alt2 ?? '' });
+const text = (t?: { main: string; alt1?: string; alt2?: string }) => ({
+  main: t?.main ?? '',
+  alt1: t?.alt1 ?? '',
+  alt2: t?.alt2 ?? '',
+});
 
 export function CategoryList() {
   const t = useTranslations('categories');
@@ -40,17 +57,20 @@ export function CategoryList() {
 
   const productCount = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const p of products.data ?? []) if (p.categoryId) counts.set(p.categoryId, (counts.get(p.categoryId) ?? 0) + 1);
+    for (const p of products.data ?? [])
+      if (p.categoryId) counts.set(p.categoryId, (counts.get(p.categoryId) ?? 0) + 1);
     return counts;
   }, [products.data]);
 
   const move = useAdminMutation({
-    mutationFn: ({ id, direction }: { id: string; direction: 'up' | 'down' }) => api.categories.move(id, direction),
+    mutationFn: ({ id, direction }: { id: string; direction: 'up' | 'down' }) =>
+      api.categories.move(id, direction),
     invalidate: [qk.categories],
     success: false,
   });
   const remove = useAdminMutation({
-    mutationFn: ({ id, detachProducts }: { id: string; detachProducts: boolean }) => api.categories.remove(id, { detachProducts }),
+    mutationFn: ({ id, detachProducts }: { id: string; detachProducts: boolean }) =>
+      api.categories.remove(id, { detachProducts }),
     invalidate: [qk.categories, qk.allProducts, qk.trash, qk.allRevisions],
     success: t('deleted'),
   });
@@ -68,11 +88,21 @@ export function CategoryList() {
         }
       />
       <PageBody>
-        {categories.error ? <ErrorState error={categories.error} onRetry={() => categories.refetch()} /> : null}
+        {categories.error ? (
+          <ErrorState error={categories.error} onRetry={() => categories.refetch()} />
+        ) : null}
         {categories.isPending ? (
           <LoadingRows />
         ) : list.length === 0 ? (
-          <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} action={<Button onClick={() => setEditing('new')}><Plus /> {t('new')}</Button>} />
+          <EmptyState
+            title={t('emptyTitle')}
+            description={t('emptyDescription')}
+            action={
+              <Button onClick={() => setEditing('new')}>
+                <Plus /> {t('new')}
+              </Button>
+            }
+          />
         ) : (
           <div className="overflow-x-auto rounded-md border">
             <Table>
@@ -92,10 +122,24 @@ export function CategoryList() {
                     <TableRow key={c.id}>
                       <TableCell>
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="icon" className="size-7" disabled={i === 0 || move.isPending} onClick={() => move.mutate({ id: c.id, direction: 'up' })} aria-label={t('moveUp')}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7"
+                            disabled={i === 0 || move.isPending}
+                            onClick={() => move.mutate({ id: c.id, direction: 'up' })}
+                            aria-label={t('moveUp')}
+                          >
                             <ArrowUp />
                           </Button>
-                          <Button variant="ghost" size="icon" className="size-7" disabled={i === list.length - 1 || move.isPending} onClick={() => move.mutate({ id: c.id, direction: 'down' })} aria-label={t('moveDown')}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7"
+                            disabled={i === list.length - 1 || move.isPending}
+                            onClick={() => move.mutate({ id: c.id, direction: 'down' })}
+                            aria-label={t('moveDown')}
+                          >
                             <ArrowDown />
                           </Button>
                         </div>
@@ -103,28 +147,55 @@ export function CategoryList() {
                       <TableCell>
                         {c.images.main ? (
                           // eslint-disable-next-line @next/next/no-img-element -- images come from the shop's own image host
-                          <img src={imageUrl(c.images.main, { width: 80, height: 80 })} alt="" className="size-10 rounded object-cover" />
+                          <img
+                            src={imageUrl(c.images.main, { width: 80, height: 80 })}
+                            alt=""
+                            className="size-10 rounded object-cover"
+                          />
                         ) : (
-                          <span className="flex size-10 items-center justify-center rounded" style={{ backgroundColor: c.color }}>
+                          <span
+                            className="flex size-10 items-center justify-center rounded"
+                            style={{ backgroundColor: c.color }}
+                          >
                             <ImageOff className="size-4 text-white/80" />
                           </span>
                         )}
                       </TableCell>
                       <TableCell>
-                        <button type="button" className="text-start font-medium hover:underline" onClick={() => setEditing(c)}>
+                        <button
+                          type="button"
+                          className="text-start font-medium hover:underline"
+                          onClick={() => setEditing(c)}
+                        >
                           {c.name.main}
                         </button>
-                        {c.description.main ? <p className="line-clamp-1 text-sm text-muted-foreground">{c.description.main}</p> : null}
+                        {c.description.main ? (
+                          <p className="text-muted-foreground line-clamp-1 text-sm">
+                            {c.description.main}
+                          </p>
+                        ) : null}
                       </TableCell>
                       <TableCell className="text-end tabular-nums">{count}</TableCell>
                       <TableCell>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" className="size-8" onClick={() => setEditing(c)} aria-label={tc('edit')}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-8"
+                            onClick={() => setEditing(c)}
+                            aria-label={tc('edit')}
+                          >
                             <Pencil />
                           </Button>
                           <ConfirmDialog
                             trigger={
-                              <Button variant="ghost" size="icon" className="size-8" aria-label={tc('delete')} onClick={() => setDetach(false)}>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="size-8"
+                                aria-label={tc('delete')}
+                                onClick={() => setDetach(false)}
+                              >
                                 <Trash2 />
                               </Button>
                             }
@@ -132,9 +203,15 @@ export function CategoryList() {
                             description={
                               count > 0 ? (
                                 <span className="space-y-3">
-                                  <span className="block">{t('deleteWithProducts', { count })}</span>
+                                  <span className="block">
+                                    {t('deleteWithProducts', { count })}
+                                  </span>
                                   <span className="flex items-center gap-2">
-                                    <Checkbox id={`detach-${c.id}`} checked={detach} onCheckedChange={(v) => setDetach(Boolean(v))} />
+                                    <Checkbox
+                                      id={`detach-${c.id}`}
+                                      checked={detach}
+                                      onCheckedChange={(v) => setDetach(Boolean(v))}
+                                    />
                                     <Label htmlFor={`detach-${c.id}`}>{t('detachProducts')}</Label>
                                   </span>
                                 </span>
@@ -142,7 +219,9 @@ export function CategoryList() {
                                 t('deleteDescription')
                               )
                             }
-                            onConfirm={() => remove.mutate({ id: c.id, detachProducts: count > 0 && detach })}
+                            onConfirm={() =>
+                              remove.mutate({ id: c.id, detachProducts: count > 0 && detach })
+                            }
                           />
                         </div>
                       </TableCell>
@@ -154,7 +233,12 @@ export function CategoryList() {
           </div>
         )}
       </PageBody>
-      {editing ? <CategoryDialog category={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <CategoryDialog
+          category={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
     </>
   );
 }
@@ -216,7 +300,13 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
                 <FormControl>
                   <Input {...field} className="font-mono" />
                 </FormControl>
-                <input type="color" value={/^#[0-9a-f]{6}$/i.test(field.value) ? field.value : '#000000'} onChange={(e) => field.onChange(e.target.value)} className="h-9 w-12 cursor-pointer rounded border" aria-label={t('color')} />
+                <input
+                  type="color"
+                  value={/^#[0-9a-f]{6}$/i.test(field.value) ? field.value : '#000000'}
+                  onChange={(e) => field.onChange(e.target.value)}
+                  className="h-9 w-12 cursor-pointer rounded border"
+                  aria-label={t('color')}
+                />
               </div>
               <FieldMessage />
             </FormItem>
@@ -226,7 +316,12 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
           control={form.control}
           name="images.main"
           render={({ field }) => (
-            <ImageUpload label={t('image')} value={field.value ?? null} onChange={(k) => field.onChange(k ?? undefined)} name={form.getValues('name.main') || 'category'} />
+            <ImageUpload
+              label={t('image')}
+              value={field.value ?? null}
+              onChange={(k) => field.onChange(k ?? undefined)}
+              name={form.getValues('name.main') || 'category'}
+            />
           )}
         />
       </div>

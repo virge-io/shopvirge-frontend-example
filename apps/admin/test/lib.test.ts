@@ -38,10 +38,20 @@ describe('isAllowedBackendPath', () => {
 
 describe('tagsForMutation', () => {
   it('ignores reads', () => expect(tagsForMutation('GET', `shops/${SHOP}/products/`)).toEqual([]));
-  it('maps config to settings', () => expect(tagsForMutation('PUT', `shops/config/${SHOP}`)).toEqual(['settings']));
-  it('maps categories', () => expect(tagsForMutation('POST', `shops/${SHOP}/categories/`)).toEqual(['categories', 'catalog']));
-  it('maps products', () => expect(tagsForMutation('DELETE', `shops/${SHOP}/products/x`)).toEqual(['catalog', 'categories']));
-  it('maps orders to catalog (stock)', () => expect(tagsForMutation('PATCH', `orders/${OTHER}`)).toEqual(['catalog']));
+  it('maps config to settings', () =>
+    expect(tagsForMutation('PUT', `shops/config/${SHOP}`)).toEqual(['settings']));
+  it('maps categories', () =>
+    expect(tagsForMutation('POST', `shops/${SHOP}/categories/`)).toEqual([
+      'categories',
+      'catalog',
+    ]));
+  it('maps products', () =>
+    expect(tagsForMutation('DELETE', `shops/${SHOP}/products/x`)).toEqual([
+      'catalog',
+      'categories',
+    ]));
+  it('maps orders to catalog (stock)', () =>
+    expect(tagsForMutation('PATCH', `orders/${OTHER}`)).toEqual(['catalog']));
   it('skips api keys and images', () => {
     expect(tagsForMutation('POST', `shops/${SHOP}/api-keys`)).toEqual([]);
     expect(tagsForMutation('POST', `shops/${SHOP}/images/upload`)).toEqual([]);
@@ -62,9 +72,16 @@ describe('canManageShop', () => {
 });
 
 describe('safeCallbackUrl', () => {
-  it('keeps relative paths', () => expect(safeCallbackUrl('/products?q=tent')).toBe('/products?q=tent'));
-  it.each(['https://evil.example', '//evil.example', '/\\evil.example', '/login?x=1', '', undefined])('rejects %s', (v) =>
-    expect(safeCallbackUrl(v)).toBe('/'),
-  );
-  it('takes the first of repeated params', () => expect(safeCallbackUrl(['/orders', '//x'])).toBe('/orders'));
+  it('keeps relative paths', () =>
+    expect(safeCallbackUrl('/products?q=tent')).toBe('/products?q=tent'));
+  it.each([
+    'https://evil.example',
+    '//evil.example',
+    '/\\evil.example',
+    '/login?x=1',
+    '',
+    undefined,
+  ])('rejects %s', (v) => expect(safeCallbackUrl(v)).toBe('/'));
+  it('takes the first of repeated params', () =>
+    expect(safeCallbackUrl(['/orders', '//x'])).toBe('/orders'));
 });

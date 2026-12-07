@@ -37,14 +37,19 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
   const issuer = process.env.AUTH_COGNITO_ISSUER;
   const clientId = process.env.AUTH_COGNITO_ID;
   const clientSecret = process.env.AUTH_COGNITO_SECRET;
-  if (!issuer || !clientId || !token.refreshToken) return { ...token, error: 'RefreshAccessTokenError' };
+  if (!issuer || !clientId || !token.refreshToken)
+    return { ...token, error: 'RefreshAccessTokenError' };
   try {
     const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded' };
     if (clientSecret) headers.authorization = `Basic ${btoa(`${clientId}:${clientSecret}`)}`;
     const res = await fetch(await discoverTokenEndpoint(issuer), {
       method: 'POST',
       headers,
-      body: new URLSearchParams({ grant_type: 'refresh_token', client_id: clientId, refresh_token: token.refreshToken }),
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        client_id: clientId,
+        refresh_token: token.refreshToken,
+      }),
     });
     if (!res.ok) throw new Error(`Token refresh failed (${res.status})`);
     const data = (await res.json()) as TokenEndpointResponse;
@@ -67,7 +72,9 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   // Same path as the ShopVirge editor, so existing Cognito app clients work unchanged:
   // callback URL <AUTH_URL>/auth/callback/cognito.
   basePath: '/auth',
-  providers: process.env.AUTH_COGNITO_ISSUER ? [Cognito({ authorization: { params: { scope: 'openid profile email' } } })] : [],
+  providers: process.env.AUTH_COGNITO_ISSUER
+    ? [Cognito({ authorization: { params: { scope: 'openid profile email' } } })]
+    : [],
   trustHost: true,
   pages: { signIn: '/login', error: '/login' },
   session: { strategy: 'jwt', maxAge: 12 * 60 * 60 },
@@ -84,7 +91,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           username: (profile['cognito:username'] as string | undefined) ?? profile.sub ?? undefined,
         };
       }
-      if (!token.accessTokenExpires || Date.now() < token.accessTokenExpires - REFRESH_MARGIN_MS) return token;
+      if (!token.accessTokenExpires || Date.now() < token.accessTokenExpires - REFRESH_MARGIN_MS)
+        return token;
       return refreshAccessToken(token);
     },
     session({ session, token }): Session {

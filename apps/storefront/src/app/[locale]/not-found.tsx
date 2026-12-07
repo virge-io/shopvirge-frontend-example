@@ -7,7 +7,11 @@ import { EmptyState } from '@/components/empty-state';
 import { routes } from '@/lib/routes';
 
 export default async function NotFound() {
-  const [t, tn, locale] = await Promise.all([getTranslations('common'), getTranslations('home'), getLocale()]);
+  const [t, tn, locale] = await Promise.all([
+    getTranslations('common'),
+    getTranslations('home'),
+    getLocale(),
+  ]);
   return (
     <EmptyState
       icon={SearchX}

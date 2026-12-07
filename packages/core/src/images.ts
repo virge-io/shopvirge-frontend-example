@@ -17,7 +17,8 @@ export type ImageConfig =
   | { mode: 'serverless-image-handler'; baseUrl: string; bucket: string };
 
 const trimSlash = (s: string) => s.replace(/\/+$/, '');
-const isAbsolute = (s: string) => /^(https?:)?\/\//.test(s) || s.startsWith('data:') || s.startsWith('/');
+const isAbsolute = (s: string) =>
+  /^(https?:)?\/\//.test(s) || s.startsWith('data:') || s.startsWith('/');
 
 const toBase64 = (s: string) =>
   typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'utf8').toString('base64');
@@ -28,7 +29,13 @@ export function createImageUrlResolver(config: ImageConfig): ImageUrlResolver {
     return (key, transform) => {
       if (isAbsolute(key)) return key;
       const edits = transform
-        ? { resize: { width: transform.width, height: transform.height, fit: transform.fit ?? 'cover' } }
+        ? {
+            resize: {
+              width: transform.width,
+              height: transform.height,
+              fit: transform.fit ?? 'cover',
+            },
+          }
         : undefined;
       return `${base}/${toBase64(JSON.stringify({ bucket: config.bucket, key, edits }))}`;
     };
@@ -39,6 +46,7 @@ export function createImageUrlResolver(config: ImageConfig): ImageUrlResolver {
 /** Normalizes the loosely typed image fields of the API (`string | object | null`). */
 export function imageKey(value: unknown): string | null {
   if (typeof value === 'string') return value.trim() || null;
-  if (value && typeof value === 'object' && 'key' in value && typeof value.key === 'string') return value.key;
+  if (value && typeof value === 'object' && 'key' in value && typeof value.key === 'string')
+    return value.key;
   return null;
 }

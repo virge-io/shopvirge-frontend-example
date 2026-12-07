@@ -9,14 +9,23 @@ import { INFO_PAGES, routes, type InfoPage } from '@/lib/routes';
 import { alternates, pageMetadata } from '@/lib/seo';
 import { getLocaleContext, staticLocales } from '@/lib/shop';
 
-const FIELD: Record<InfoPage, keyof StaticTexts> = { about: 'about', terms: 'terms', privacy: 'privacyPolicy', returns: 'returnPolicy' };
+const FIELD: Record<InfoPage, keyof StaticTexts> = {
+  about: 'about',
+  terms: 'terms',
+  privacy: 'privacyPolicy',
+  returns: 'returnPolicy',
+};
 const isInfoPage = (p: string): p is InfoPage => (INFO_PAGES as readonly string[]).includes(p);
 
 export async function generateStaticParams() {
-  return (await staticLocales()).flatMap(({ locale }) => INFO_PAGES.map((page) => ({ locale, page })));
+  return (await staticLocales()).flatMap(({ locale }) =>
+    INFO_PAGES.map((page) => ({ locale, page })),
+  );
 }
 
-export async function generateMetadata({ params }: PageProps<'/[locale]/info/[page]'>): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/info/[page]'>): Promise<Metadata> {
   const { locale, page } = await params;
   if (!isInfoPage(page)) return {};
   const { settings, slot } = await getLocaleContext(locale);
@@ -37,8 +46,12 @@ export default async function InfoPageView({ params }: PageProps<'/[locale]/info
   const { locale, page } = await params;
   if (!isInfoPage(page)) notFound();
   setRequestLocale(locale);
-  const [{ settings, slot }, t] = await Promise.all([getLocaleContext(locale), getTranslations('info')]);
-  const text = settings.staticTexts[slot]?.[FIELD[page]] || settings.staticTexts.main?.[FIELD[page]] || '';
+  const [{ settings, slot }, t] = await Promise.all([
+    getLocaleContext(locale),
+    getTranslations('info'),
+  ]);
+  const text =
+    settings.staticTexts[slot]?.[FIELD[page]] || settings.staticTexts.main?.[FIELD[page]] || '';
   if (!text.trim()) notFound();
   return (
     <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-[200px_1fr]">

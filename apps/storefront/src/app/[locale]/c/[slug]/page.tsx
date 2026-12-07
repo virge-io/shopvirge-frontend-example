@@ -30,14 +30,20 @@ async function localizedSlug(slot: LanguageSlot, id: string) {
   return (await getCategories(slot)).find((c) => c.id === id)?.slug ?? null;
 }
 
-export async function generateMetadata({ params }: PageProps<'/[locale]/c/[slug]'>): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/c/[slug]'>): Promise<Metadata> {
   const { locale, slug } = await params;
   const { settings, slot } = await getLocaleContext(locale);
   const found = await resolveCategory(slot, slug);
   if (!found) return {};
   const { category } = found;
   const slugs = Object.fromEntries(
-    await Promise.all(settings.languages.map(async (l) => [l.locale, await localizedSlug(l.slot, category.id)] as const)),
+    await Promise.all(
+      settings.languages.map(
+        async (l) => [l.locale, await localizedSlug(l.slot, category.id)] as const,
+      ),
+    ),
   );
   return pageMetadata({
     settings,
@@ -45,15 +51,23 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/c/[slug]
     title: category.name,
     description: category.description,
     path: routes.category(locale, category),
-    alternates: alternates(settings.languages, locale, (l) => (slugs[l] ? routes.category(l, { slug: slugs[l] }) : null)),
+    alternates: alternates(settings.languages, locale, (l) =>
+      slugs[l] ? routes.category(l, { slug: slugs[l] }) : null,
+    ),
     images: category.image ? [imageUrl(category.image, { width: 1200, height: 630 })] : [],
   });
 }
 
-export default async function CategoryPage({ params, searchParams }: PageProps<'/[locale]/c/[slug]'>) {
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/c/[slug]'>) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [ctx, state] = await Promise.all([getLocaleContext(locale), loadCatalogSearchParams(searchParams)]);
+  const [ctx, state] = await Promise.all([
+    getLocaleContext(locale),
+    loadCatalogSearchParams(searchParams),
+  ]);
   const found = await resolveCategory(ctx.slot, slug);
   if (!found) notFound();
   if (found.redirect) permanentRedirect(routes.category(locale, found.category));
@@ -65,8 +79,18 @@ export default async function CategoryPage({ params, searchParams }: PageProps<'
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: ctx.settings.name, item: absoluteUrl(routes.home(locale)) },
-            { '@type': 'ListItem', position: 2, name: category.name, item: absoluteUrl(routes.category(locale, category)) },
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: ctx.settings.name,
+              item: absoluteUrl(routes.home(locale)),
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: category.name,
+              item: absoluteUrl(routes.category(locale, category)),
+            },
           ],
         }}
       />

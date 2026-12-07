@@ -71,7 +71,10 @@ type NavKey =
   | 'trash'
   | 'apiKeys';
 
-const GROUPS: { label: 'catalogue' | 'sales' | 'shop'; items: { key: NavKey; href: string; icon: LucideIcon }[] }[] = [
+const GROUPS: {
+  label: 'catalogue' | 'sales' | 'shop';
+  items: { key: NavKey; href: string; icon: LucideIcon }[];
+}[] = [
   {
     label: 'catalogue',
     items: [
@@ -93,7 +96,8 @@ const GROUPS: { label: 'catalogue' | 'sales' | 'shop'; items: { key: NavKey; hre
   },
 ];
 
-const isActive = (pathname: string, href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+const isActive = (pathname: string, href: string) =>
+  href === '/' ? pathname === '/' : pathname.startsWith(href);
 
 export function AppSidebar() {
   const t = useTranslations('nav');
@@ -109,12 +113,12 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href="/">
-                <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <span className="bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                   <Boxes className="size-4" />
                 </span>
                 <span className="grid flex-1 text-start leading-tight">
                   <span className="truncate font-semibold">{shop?.name ?? 'ShopVirge'}</span>
-                  <span className="truncate text-xs text-muted-foreground">{t('backOffice')}</span>
+                  <span className="text-muted-foreground truncate text-xs">{t('backOffice')}</span>
                 </span>
               </Link>
             </SidebarMenuButton>
@@ -203,7 +207,9 @@ function UserMenu({ initials }: { initials: string }) {
           </Avatar>
           <span className="grid flex-1 text-start text-sm leading-tight">
             <span className="truncate font-medium">{user.name ?? user.email}</span>
-            {user.email ? <span className="truncate text-xs text-muted-foreground">{user.email}</span> : null}
+            {user.email ? (
+              <span className="text-muted-foreground truncate text-xs">{user.email}</span>
+            ) : null}
           </span>
           <ChevronsUpDown className="ms-auto size-4" />
         </SidebarMenuButton>

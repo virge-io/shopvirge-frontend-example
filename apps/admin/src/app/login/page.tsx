@@ -1,6 +1,13 @@
 import { Alert, AlertDescription, AlertTitle } from '@shopvirge-ce/ui/components/alert';
 import { Button } from '@shopvirge-ce/ui/components/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@shopvirge-ce/ui/components/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@shopvirge-ce/ui/components/card';
 import { LogIn, TriangleAlert } from 'lucide-react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -31,7 +38,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
 
   const configured = env.authConfigured;
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
+    <main className="bg-muted/40 flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl">{t('signInTitle')}</CardTitle>
@@ -57,7 +64,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
               <AlertTitle>{t('notConfiguredTitle')}</AlertTitle>
               <AlertDescription>
                 <p>{t('notConfiguredDescription')}</p>
-                <code className="mt-2 block rounded bg-muted px-2 py-1 text-xs">
+                <code className="bg-muted mt-2 block rounded px-2 py-1 text-xs">
                   AUTH_SECRET · AUTH_COGNITO_ISSUER · AUTH_COGNITO_ID
                 </code>
               </AlertDescription>

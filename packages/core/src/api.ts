@@ -141,7 +141,10 @@ export interface ShopApiConfig {
   token?: TokenProvider;
 }
 
-export function configureClient({ baseUrl, token }: Pick<ShopApiConfig, 'baseUrl' | 'token'>): void {
+export function configureClient({
+  baseUrl,
+  token,
+}: Pick<ShopApiConfig, 'baseUrl' | 'token'>): void {
   OpenAPI.BASE = baseUrl.replace(/\/+$/, '');
   if (token) OpenAPI.TOKEN = async () => (await token()) ?? '';
 }
@@ -173,7 +176,11 @@ function detailMessage(body: unknown, fallback: string): string {
     if (typeof detail === 'string') return detail;
     if (Array.isArray(detail))
       return detail
-        .map((d) => (d && typeof d === 'object' && 'msg' in d ? String((d as { msg: unknown }).msg) : String(d)))
+        .map((d) =>
+          d && typeof d === 'object' && 'msg' in d
+            ? String((d as { msg: unknown }).msg)
+            : String(d),
+        )
         .join('; ');
   }
   return fallback;
@@ -184,7 +191,11 @@ async function call<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (err) {
     if (err instanceof ApiError) {
-      throw new ShopApiError(detailMessage(err.body, err.statusText || err.message), err.status, err.body);
+      throw new ShopApiError(
+        detailMessage(err.body, err.statusText || err.message),
+        err.status,
+        err.body,
+      );
     }
     if (err instanceof Error) throw new ShopApiError(err.message, 0);
     throw new ShopApiError('Unknown error', 0, err);
@@ -192,7 +203,8 @@ async function call<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 function idOf(created: unknown): string {
-  if (created && typeof created === 'object' && 'id' in created) return String((created as { id: unknown }).id);
+  if (created && typeof created === 'object' && 'id' in created)
+    return String((created as { id: unknown }).id);
   throw new ShopApiError('Backend did not return an id for the created entity', 500, created);
 }
 
@@ -209,7 +221,10 @@ export interface StorefrontApi {
   settings(): Promise<ShopSettings>;
   categories(slot: LanguageSlot): Promise<CatalogCategory[]>;
   /** Full localized catalogue (the backend returns it in one call; filter with `queryCatalog`). */
-  catalog(slot: LanguageSlot, options?: { forceUniqueProductNames?: boolean }): Promise<CatalogProduct[]>;
+  catalog(
+    slot: LanguageSlot,
+    options?: { forceUniqueProductNames?: boolean },
+  ): Promise<CatalogProduct[]>;
   /** Attribute facets available within a category (optionally narrowed by selected options). */
   facets(categoryId: string, selectedOptionIds?: string[]): Promise<CatalogFacet[]>;
   /** Fresh product data for cart lines; falls back to main language per product. */
@@ -232,7 +247,8 @@ export function createStorefrontApi(config: ShopApiConfig): StorefrontApi {
 
   return {
     shopId,
-    settings: async () => toShopSettings(await call(() => getConfigShopsConfigShopIdGet({ shopId }))),
+    settings: async () =>
+      toShopSettings(await call(() => getConfigShopsConfigShopIdGet({ shopId }))),
 
     categories: async (slot) =>
       (await categoriesRaw())
@@ -244,10 +260,14 @@ export function createStorefrontApi(config: ShopApiConfig): StorefrontApi {
         call(() => getProductsShopsShopIdPricesGet({ shopId, lang: slot })),
         categoriesRaw(),
       ]);
-      const categoryIdByName = new Map(categories.map((c) => [toCatalogCategory(c, slot).name, c.id]));
+      const categoryIdByName = new Map(
+        categories.map((c) => [toCatalogCategory(c, slot).name, c.id]),
+      );
       return (products as ProductResponseDto[])
         .map((p) => toCatalogProduct(p, { categoryIdByName, ...options }))
-        .filter((p) => p.price !== null || p.recurringMonthly !== null || p.recurringYearly !== null);
+        .filter(
+          (p) => p.price !== null || p.recurringMonthly !== null || p.recurringYearly !== null,
+        );
     },
 
     facets: async (categoryId, selectedOptionIds) => {
@@ -273,7 +293,11 @@ export function createStorefrontApi(config: ShopApiConfig): StorefrontApi {
     cartProducts: async (slot, productIds) => {
       if (productIds.length === 0) return [];
       const dto = await call(() =>
-        getCartProductsShopsShopIdPricesPost({ shopId, lang: slot, requestBody: { products: productIds } }),
+        getCartProductsShopsShopIdPricesPost({
+          shopId,
+          lang: slot,
+          requestBody: { products: productIds },
+        }),
       );
       return (dto as ProductResponseDto[]).map((p) => toCatalogProduct(p));
     },
@@ -321,14 +345,17 @@ export function createStorefrontApi(config: ShopApiConfig): StorefrontApi {
     },
 
     inStock: async (orderId) => {
-      const result: unknown = await call(() => getOrderProductsInStockOrdersStockOrderIdGet({ orderId }));
+      const result: unknown = await call(() =>
+        getOrderProductsInStockOrdersStockOrderIdGet({ orderId }),
+      );
       return result !== false;
     },
 
     createPaymentIntent: async (orderId) => {
       const res = await call(() => createPaymentIntentShopsShopIdStripePost({ shopId, orderId }));
       const clientSecret = res.clientSecret ?? res.client_secret;
-      if (!clientSecret) throw new ShopApiError('Payment provider did not return a client secret', 502, res);
+      if (!clientSecret)
+        throw new ShopApiError('Payment provider did not return a client secret', 502, res);
       return { clientSecret };
     },
   };
@@ -424,8 +451,14 @@ export interface AdminApi {
   revisions: {
     feed(params?: { entityType?: RevisionEntityType; limit?: number }): Promise<Revision[]>;
     forEntity(entityType: RevisionEntityType, entityId: string): Promise<Revision[]>;
-    get(revision: Pick<Revision, 'id' | 'entityType' | 'entityId' | 'revisionNo'>): Promise<RevisionWithData>;
-    restore(entityType: RevisionEntityType, entityId: string, revisionNo: number): Promise<RestoreResult>;
+    get(
+      revision: Pick<Revision, 'id' | 'entityType' | 'entityId' | 'revisionNo'>,
+    ): Promise<RevisionWithData>;
+    restore(
+      entityType: RevisionEntityType,
+      entityId: string,
+      revisionNo: number,
+    ): Promise<RestoreResult>;
     trash(): Promise<TrashItem[]>;
     restoreDeleted(entityType: RevisionEntityType, entityId: string): Promise<RestoreResult>;
   };
@@ -451,7 +484,8 @@ function productFilters(p: ProductListParams): string[] {
 function matchesClientFilters(product: Product, p: ProductListParams): boolean {
   if (p.idOrSku) {
     const needle = p.idOrSku.trim().toLowerCase();
-    if (![product.id, product.sku, product.shortId].some((v) => v?.toLowerCase() === needle)) return false;
+    if (![product.id, product.sku, product.shortId].some((v) => v?.toLowerCase() === needle))
+      return false;
   }
   if (p.priceMin !== undefined && (product.priceExVat ?? -Infinity) < p.priceMin) return false;
   if (p.priceMax !== undefined && (product.priceExVat ?? Infinity) > p.priceMax) return false;
@@ -466,8 +500,10 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
   const { shopId } = config;
 
   const restoreRevisionFns = {
-    product: (id: string, revisionNo: number) => restoreProductRevision({ shopId, productId: id, revisionNo }),
-    category: (id: string, revisionNo: number) => restoreCategoryRevision({ shopId, categoryId: id, revisionNo }),
+    product: (id: string, revisionNo: number) =>
+      restoreProductRevision({ shopId, productId: id, revisionNo }),
+    category: (id: string, revisionNo: number) =>
+      restoreCategoryRevision({ shopId, categoryId: id, revisionNo }),
     tag: (id: string, revisionNo: number) => restoreTagRevision({ shopId, tagId: id, revisionNo }),
     attribute: (id: string, revisionNo: number) =>
       restoreAttributeRevision({ shopId, attributeId: id, revisionNo }),
@@ -481,8 +517,8 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
   } as const;
 
   const tagLinks = (productId: string) =>
-    call(() => listProductToTags({ shopId, filter: [`product_id:${productId}`], limit: 0 })).then((links) =>
-      links.filter((l) => l.product_id === productId),
+    call(() => listProductToTags({ shopId, filter: [`product_id:${productId}`], limit: 0 })).then(
+      (links) => links.filter((l) => l.product_id === productId),
     );
 
   return {
@@ -502,7 +538,11 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
     config: {
       get: async () => {
         const dto = await call(() => getConfigShopsConfigShopIdGet({ shopId }));
-        return { config: dto.config, version: dto.config_version, stripePublicKey: dto.stripe_public_key };
+        return {
+          config: dto.config,
+          version: dto.config_version,
+          stripePublicKey: dto.stripe_public_key,
+        };
       },
       update: async (cfg, version) => {
         const dto = await call(() =>
@@ -519,7 +559,12 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
       list: async (params = {}) => {
         const filters = productFilters(params);
         const dto = await call(() =>
-          listProducts({ shopId, limit: 0, sort: ['order_number:ASC'], ...(filters.length ? { filter: filters } : {}) }),
+          listProducts({
+            shopId,
+            limit: 0,
+            sort: ['order_number:ASC'],
+            ...(filters.length ? { filter: filters } : {}),
+          }),
         );
         return dto.map(toProduct).filter((p) => matchesClientFilters(p, params));
       },
@@ -527,15 +572,26 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
         const dto = await call(() => getProduct({ shopId, productId: id }));
         return toProduct({ ...dto, prices: null } as ProductWithDefaultPrice);
       },
-      create: async (input) => idOf(await call(() => createProduct({ shopId, requestBody: fromProductInput(shopId, input) }))),
+      create: async (input) =>
+        idOf(
+          await call(() => createProduct({ shopId, requestBody: fromProductInput(shopId, input) })),
+        ),
       update: async (id, input) => {
-        await call(() => updateProduct({ shopId, productId: id, requestBody: fromProductInput(shopId, input) }));
+        await call(() =>
+          updateProduct({ shopId, productId: id, requestBody: fromProductInput(shopId, input) }),
+        );
       },
       remove: async (id) => {
         await call(() => deleteProduct({ shopId, productId: id }));
       },
       move: async (id, direction) => {
-        await call(() => swapShopsShopIdProductsProductIdSwapPut({ shopId, productId: id, moveUp: direction === 'up' }));
+        await call(() =>
+          swapShopsShopIdProductsProductIdSwapPut({
+            shopId,
+            productId: id,
+            moveUp: direction === 'up',
+          }),
+        );
       },
       tagIds: async (id) => (await tagLinks(id)).map((l) => l.tag_id),
       setTags: async (id, tagIds) => {
@@ -543,21 +599,36 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
         const wanted = new Set(tagIds);
         const existing = new Set(links.map((l) => l.tag_id));
         await Promise.all([
-          ...links.filter((l) => !wanted.has(l.tag_id)).map((l) => call(() => deleteProductToTag({ shopId, productToTagId: l.id }))),
+          ...links
+            .filter((l) => !wanted.has(l.tag_id))
+            .map((l) => call(() => deleteProductToTag({ shopId, productToTagId: l.id }))),
           ...tagIds
             .filter((t) => !existing.has(t))
             .map((tagId) =>
-              call(() => createProductToTag({ shopId, requestBody: { shop_id: shopId, product_id: id, tag_id: tagId } })),
+              call(() =>
+                createProductToTag({
+                  shopId,
+                  requestBody: { shop_id: shopId, product_id: id, tag_id: tagId },
+                }),
+              ),
             ),
         ]);
       },
       attributeOptionIds: async (id) => {
-        const values = await call(() => productAttributeValuesList({ shopId, filter: [`product_id:${id}`], limit: 0 }));
-        return values.filter((v) => v.product_id === id && v.option_id).map((v) => v.option_id as string);
+        const values = await call(() =>
+          productAttributeValuesList({ shopId, filter: [`product_id:${id}`], limit: 0 }),
+        );
+        return values
+          .filter((v) => v.product_id === id && v.option_id)
+          .map((v) => v.option_id as string);
       },
       setAttributeOptions: async (id, optionIds) => {
         await call(() =>
-          productAttributeValuesReplaceForProduct({ shopId, productId: id, requestBody: { option_ids: optionIds } }),
+          productAttributeValuesReplaceForProduct({
+            shopId,
+            productId: id,
+            requestBody: { option_ids: optionIds },
+          }),
         );
       },
     },
@@ -567,15 +638,34 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
         (await call(() => listCategories({ shopId, limit: 0 })))
           .map(toCategory)
           .sort((a, b) => a.orderNumber - b.orderNumber),
-      create: async (input) => idOf(await call(() => createCategory({ shopId, requestBody: fromCategoryInput(shopId, input) }))),
+      create: async (input) =>
+        idOf(
+          await call(() =>
+            createCategory({ shopId, requestBody: fromCategoryInput(shopId, input) }),
+          ),
+        ),
       update: async (id, input) => {
-        await call(() => updateCategory({ shopId, categoryId: id, requestBody: fromCategoryInput(shopId, input) }));
+        await call(() =>
+          updateCategory({ shopId, categoryId: id, requestBody: fromCategoryInput(shopId, input) }),
+        );
       },
       remove: async (id, options = {}) => {
-        await call(() => deleteCategory({ shopId, categoryId: id, ...(options.detachProducts ? { detach: true } : {}) }));
+        await call(() =>
+          deleteCategory({
+            shopId,
+            categoryId: id,
+            ...(options.detachProducts ? { detach: true } : {}),
+          }),
+        );
       },
       move: async (id, direction) => {
-        await call(() => swapShopsShopIdCategoriesCategoryIdSwapPut({ shopId, categoryId: id, moveUp: direction === 'up' }));
+        await call(() =>
+          swapShopsShopIdCategoriesCategoryIdSwapPut({
+            shopId,
+            categoryId: id,
+            moveUp: direction === 'up',
+          }),
+        );
       },
     },
 
@@ -614,7 +704,9 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
 
     attributes: {
       list: async () =>
-        (await call(() => getWithOptionsShopsShopIdAttributesWithOptionsGet({ shopId, limit: 0 }))).map(toAttribute),
+        (
+          await call(() => getWithOptionsShopsShopIdAttributesWithOptionsGet({ shopId, limit: 0 }))
+        ).map(toAttribute),
       create: async (input) =>
         (
           await call(() =>
@@ -645,7 +737,12 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
         await call(() => deleteAttribute({ shopId, attributeId: id }));
       },
       addOption: async (attributeId, valueKey) => {
-        await call(() => createAttributeOption({ shopId, requestBody: { attribute_id: attributeId, value_key: valueKey } }));
+        await call(() =>
+          createAttributeOption({
+            shopId,
+            requestBody: { attribute_id: attributeId, value_key: valueKey },
+          }),
+        );
       },
       removeOption: async (optionId) => {
         await call(() => deleteAttributeOption({ shopId, optionId }));
@@ -655,8 +752,10 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
     orders: {
       list: async (params = {}) => {
         const fetchers = {
-          pending: () => call(() => listPendingOrders({ shopId, limit: 0, sort: ['created_at:DESC'] })),
-          complete: () => call(() => listCompleteOrders({ shopId, limit: 0, sort: ['created_at:DESC'] })),
+          pending: () =>
+            call(() => listPendingOrders({ shopId, limit: 0, sort: ['created_at:DESC'] })),
+          complete: () =>
+            call(() => listCompleteOrders({ shopId, limit: 0, sort: ['created_at:DESC'] })),
         };
         const lists = params.status
           ? [await fetchers[params.status]()]
@@ -679,29 +778,43 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
       feed: async (params = {}) =>
         (
           await call(() =>
-            listShopRevisions({ shopId, limit: params.limit ?? 50, ...(params.entityType ? { entityType: params.entityType } : {}) }),
+            listShopRevisions({
+              shopId,
+              limit: params.limit ?? 50,
+              ...(params.entityType ? { entityType: params.entityType } : {}),
+            }),
           )
         ).map(toRevision),
       forEntity: async (entityType, entityId) =>
         entityType === 'product'
-          ? (await call(() => listProductRevisions({ shopId, productId: entityId }))).map(toRevision)
-          : (await call(() => listShopRevisions({ shopId, entityType, entityId, limit: 100 }))).map(toRevision),
+          ? (await call(() => listProductRevisions({ shopId, productId: entityId }))).map(
+              toRevision,
+            )
+          : (await call(() => listShopRevisions({ shopId, entityType, entityId, limit: 100 }))).map(
+              toRevision,
+            ),
       get: async (rev) =>
         rev.entityType === 'product'
           ? toRevisionWithData(
-              await call(() => getProductRevision({ shopId, productId: rev.entityId, revisionNo: rev.revisionNo })),
+              await call(() =>
+                getProductRevision({ shopId, productId: rev.entityId, revisionNo: rev.revisionNo }),
+              ),
             )
           : toRevisionWithData(await call(() => getRevision({ shopId, revisionId: rev.id }))),
       restore: async (entityType, entityId, revisionNo) =>
         toRestoreResult(await call(() => restoreRevisionFns[entityType](entityId, revisionNo))),
-      trash: async () => (await call(() => listTrashShopsShopIdTrashGet({ shopId }))).map(toTrashItem),
+      trash: async () =>
+        (await call(() => listTrashShopsShopIdTrashGet({ shopId }))).map(toTrashItem),
       restoreDeleted: async (entityType, entityId) =>
         toRestoreResult(await call(() => restoreDeletedFns[entityType](entityId))),
     },
 
     apiKeys: {
       list: async () => (await call(() => listKeysShopsShopIdApiKeysGet({ shopId }))).map(toApiKey),
-      mint: async (name) => toMintedApiKey(await call(() => mintShopsShopIdApiKeysPost({ shopId, requestBody: { name } }))),
+      mint: async (name) =>
+        toMintedApiKey(
+          await call(() => mintShopsShopIdApiKeysPost({ shopId, requestBody: { name } })),
+        ),
       revoke: async (id) => {
         await call(() => revokeShopsShopIdApiKeysKeyIdDelete({ shopId, keyId: id }));
       },
@@ -715,7 +828,8 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
         const signed = (await call(() =>
           getSignedUploadUrlShopsShopIdImagesSignedUrlImageNameGet({ shopId, imageName }),
         )) as { url?: string; fields?: Record<string, string> } | null;
-        if (!signed?.url || !signed.fields) throw new ShopApiError('Image storage is not configured', 503, signed);
+        if (!signed?.url || !signed.fields)
+          throw new ShopApiError('Image storage is not configured', 503, signed);
         const form = new FormData();
         for (const [k, v] of Object.entries(signed.fields)) form.append(k, v);
         form.append('file', file);
@@ -726,4 +840,3 @@ export function createAdminApi(config: ShopApiConfig): AdminApi {
     },
   };
 }
-

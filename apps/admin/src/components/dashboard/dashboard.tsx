@@ -3,7 +3,13 @@
 import { computeChecklist, translate } from '@shopvirge-ce/core';
 import { Badge } from '@shopvirge-ce/ui/components/badge';
 import { Button } from '@shopvirge-ce/ui/components/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shopvirge-ce/ui/components/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@shopvirge-ce/ui/components/card';
 import { Skeleton } from '@shopvirge-ce/ui/components/skeleton';
 import { ArrowRight, CircleCheck, CircleDashed, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
@@ -13,7 +19,13 @@ import type { ReactNode } from 'react';
 import { PageBody, PageHeader } from '@/components/common/page';
 import { ErrorState } from '@/components/common/query-state';
 import { OrderStatusBadge } from '@/components/orders/order-status-badge';
-import { useCategories, useOrders, useProducts, useRevisionFeed, useShopConfig } from '@/hooks/queries';
+import {
+  useCategories,
+  useOrders,
+  useProducts,
+  useRevisionFeed,
+  useShopConfig,
+} from '@/hooks/queries';
 import { useFormat } from '@/hooks/use-format';
 import { useAdmin } from '@/lib/admin-context';
 
@@ -57,14 +69,22 @@ export function Dashboard() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Stat label={t('products')} value={products.data?.length} href="/products" />
           <Stat label={t('categories')} value={categories.data?.length} href="/categories" />
-          <Stat label={t('pendingOrders')} value={orders.data ? pending.length : undefined} href="/orders?status=pending" />
+          <Stat
+            label={t('pendingOrders')}
+            value={orders.data ? pending.length : undefined}
+            href="/orders?status=pending"
+          />
         </div>
 
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               {t('checklistTitle')}
-              {checklist ? <Badge variant={done === checklist.length ? 'default' : 'secondary'}>{done}/{checklist.length}</Badge> : null}
+              {checklist ? (
+                <Badge variant={done === checklist.length ? 'default' : 'secondary'}>
+                  {done}/{checklist.length}
+                </Badge>
+              ) : null}
             </CardTitle>
             <CardDescription>{t('checklistDescription')}</CardDescription>
           </CardHeader>
@@ -74,13 +94,21 @@ export function Dashboard() {
                 {checklist.map((item) => (
                   <li key={item.id} className="flex items-center gap-3 py-3">
                     {item.done ? (
-                      <CircleCheck className="size-5 shrink-0 text-success" aria-label={t('done')} />
+                      <CircleCheck
+                        className="text-success size-5 shrink-0"
+                        aria-label={t('done')}
+                      />
                     ) : (
-                      <CircleDashed className="size-5 shrink-0 text-muted-foreground" aria-label={t('todo')} />
+                      <CircleDashed
+                        className="text-muted-foreground size-5 shrink-0"
+                        aria-label={t('todo')}
+                      />
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{t(`checklist.${item.id}.title`)}</p>
-                      <p className="text-sm text-muted-foreground">{t(`checklist.${item.id}.description`)}</p>
+                      <p className="text-muted-foreground text-sm">
+                        {t(`checklist.${item.id}.description`)}
+                      </p>
                     </div>
                     {!item.done ? (
                       <Button variant="ghost" size="sm" asChild>
@@ -99,9 +127,18 @@ export function Dashboard() {
         </Card>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <ListCard title={t('recentOrders')} href="/orders" loading={orders.isPending} empty={t('noOrders')}>
+          <ListCard
+            title={t('recentOrders')}
+            href="/orders"
+            loading={orders.isPending}
+            empty={t('noOrders')}
+          >
             {orders.data?.slice(0, 5).map((o) => (
-              <Link key={o.id} href={`/orders/${o.id}`} className="flex items-center gap-3 py-2.5 hover:bg-muted/50">
+              <Link
+                key={o.id}
+                href={`/orders/${o.id}`}
+                className="hover:bg-muted/50 flex items-center gap-3 py-2.5"
+              >
                 <span className="w-16 font-mono text-sm">#{o.number ?? '—'}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{o.customerEmail ?? '—'}</span>
                 <span className="text-sm tabular-nums">{fmt.money(o.total)}</span>
@@ -109,7 +146,12 @@ export function Dashboard() {
               </Link>
             ))}
           </ListCard>
-          <ListCard title={t('recentActivity')} href="/activity" loading={activity.isPending} empty={t('noActivity')}>
+          <ListCard
+            title={t('recentActivity')}
+            href="/activity"
+            loading={activity.isPending}
+            empty={t('noActivity')}
+          >
             {activity.data?.slice(0, 5).map((r) => (
               <div key={r.id} className="flex items-center gap-3 py-2.5 text-sm">
                 <Badge variant="outline">{t(`entity.${r.entityType}`)}</Badge>
@@ -120,8 +162,10 @@ export function Dashboard() {
           </ListCard>
         </div>
         {categories.data && products.data && products.data.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t('emptyCatalogue', { categories: categories.data.map((c) => translate(c.name, 'main')).join(', ') || '—' })}
+          <p className="text-muted-foreground text-sm">
+            {t('emptyCatalogue', {
+              categories: categories.data.map((c) => translate(c.name, 'main')).join(', ') || '—',
+            })}
           </p>
         ) : null}
       </PageBody>
@@ -131,14 +175,30 @@ export function Dashboard() {
 
 function Stat({ label, value, href }: { label: string; value: number | undefined; href: string }) {
   return (
-    <Link href={href} className="rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      {value === undefined ? <Skeleton className="mt-1 h-8 w-16" /> : <p className="text-3xl font-semibold tabular-nums">{value}</p>}
+    <Link href={href} className="bg-card hover:bg-muted/50 rounded-xl border p-4 transition-colors">
+      <p className="text-muted-foreground text-sm">{label}</p>
+      {value === undefined ? (
+        <Skeleton className="mt-1 h-8 w-16" />
+      ) : (
+        <p className="text-3xl font-semibold tabular-nums">{value}</p>
+      )}
     </Link>
   );
 }
 
-function ListCard({ title, href, loading, empty, children }: { title: string; href: string; loading: boolean; empty: string; children: ReactNode }) {
+function ListCard({
+  title,
+  href,
+  loading,
+  empty,
+  children,
+}: {
+  title: string;
+  href: string;
+  loading: boolean;
+  empty: string;
+  children: ReactNode;
+}) {
   const t = useTranslations('dashboard');
   const items = Array.isArray(children) ? children.filter(Boolean) : children ? [children] : [];
   return (
@@ -152,7 +212,13 @@ function ListCard({ title, href, loading, empty, children }: { title: string; hr
         </Button>
       </CardHeader>
       <CardContent className="divide-y">
-        {loading ? <Skeleton className="h-32 w-full" /> : items.length ? items : <p className="py-4 text-sm text-muted-foreground">{empty}</p>}
+        {loading ? (
+          <Skeleton className="h-32 w-full" />
+        ) : items.length ? (
+          items
+        ) : (
+          <p className="text-muted-foreground py-4 text-sm">{empty}</p>
+        )}
       </CardContent>
     </Card>
   );

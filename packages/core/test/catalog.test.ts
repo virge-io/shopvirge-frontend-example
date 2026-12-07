@@ -4,19 +4,47 @@ import { queryCatalog, tagFacet, searchScore } from '../src/catalog';
 import { catalogProduct } from './fixtures';
 
 const products = [
-  catalogProduct({ id: 'a', name: 'Apple', price: 3, categoryId: 'fruit', tags: ['red'], orderNumber: 2 }),
-  catalogProduct({ id: 'b', name: 'Banana', price: 1, categoryId: 'fruit', tags: ['yellow'], orderNumber: 1 }),
-  catalogProduct({ id: 'c', name: 'Carrot', price: 2, categoryId: 'veg', tags: ['red'], isNew: true, orderNumber: 3 }),
+  catalogProduct({
+    id: 'a',
+    name: 'Apple',
+    price: 3,
+    categoryId: 'fruit',
+    tags: ['red'],
+    orderNumber: 2,
+  }),
+  catalogProduct({
+    id: 'b',
+    name: 'Banana',
+    price: 1,
+    categoryId: 'fruit',
+    tags: ['yellow'],
+    orderNumber: 1,
+  }),
+  catalogProduct({
+    id: 'c',
+    name: 'Carrot',
+    price: 2,
+    categoryId: 'veg',
+    tags: ['red'],
+    isNew: true,
+    orderNumber: 3,
+  }),
 ];
 
 describe('queryCatalog', () => {
   it('filters by category and tag', () => {
-    expect(queryCatalog(products, { categoryIds: ['fruit'] }).items.map((p) => p.id)).toEqual(['b', 'a']);
+    expect(queryCatalog(products, { categoryIds: ['fruit'] }).items.map((p) => p.id)).toEqual([
+      'b',
+      'a',
+    ]);
     expect(queryCatalog(products, { tags: ['red'] }).items.map((p) => p.id)).toEqual(['a', 'c']);
   });
 
   it('matches tags by their URL slug, case-insensitively', () => {
-    const tagged = [catalogProduct({ id: 'x', tags: ['Eco Friendly'] }), catalogProduct({ id: 'y', tags: ['Sale'] })];
+    const tagged = [
+      catalogProduct({ id: 'x', tags: ['Eco Friendly'] }),
+      catalogProduct({ id: 'y', tags: ['Sale'] }),
+    ];
     expect(queryCatalog(tagged, { tags: ['eco-friendly'] }).items.map((p) => p.id)).toEqual(['x']);
     expect(tagFacet(tagged)).toEqual([
       { value: 'eco-friendly', label: 'Eco Friendly', count: 1 },
@@ -25,8 +53,16 @@ describe('queryCatalog', () => {
   });
 
   it('sorts by price and name', () => {
-    expect(queryCatalog(products, { sort: 'price-asc' }).items.map((p) => p.id)).toEqual(['b', 'c', 'a']);
-    expect(queryCatalog(products, { sort: 'name-desc' }).items.map((p) => p.id)).toEqual(['c', 'b', 'a']);
+    expect(queryCatalog(products, { sort: 'price-asc' }).items.map((p) => p.id)).toEqual([
+      'b',
+      'c',
+      'a',
+    ]);
+    expect(queryCatalog(products, { sort: 'name-desc' }).items.map((p) => p.id)).toEqual([
+      'c',
+      'b',
+      'a',
+    ]);
     expect(queryCatalog(products, { sort: 'newest' }).items[0]!.id).toBe('c');
   });
 

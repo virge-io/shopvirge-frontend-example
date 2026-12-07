@@ -38,7 +38,15 @@ export function OrderList() {
   const rows = useMemo(() => {
     const q = filters.q.trim().toLowerCase().replace(/^#/, '');
     return (orders.data ?? []).filter((o) => {
-      if (q && !(String(o.number ?? '').includes(q) || o.customerEmail?.toLowerCase().includes(q) || o.id.startsWith(q))) return false;
+      if (
+        q &&
+        !(
+          String(o.number ?? '').includes(q) ||
+          o.customerEmail?.toLowerCase().includes(q) ||
+          o.id.startsWith(q)
+        )
+      )
+        return false;
       const day = o.createdAt.slice(0, 10);
       if (filters.from && day < filters.from) return false;
       if (filters.to && day > filters.to) return false;
@@ -54,16 +62,49 @@ export function OrderList() {
         header: t('number'),
         enableHiding: false,
         cell: ({ row }) => (
-          <Link href={`/orders/${row.original.id}`} className="font-mono font-medium hover:underline">
+          <Link
+            href={`/orders/${row.original.id}`}
+            className="font-mono font-medium hover:underline"
+          >
             #{row.original.number ?? '—'}
           </Link>
         ),
       },
-      { id: 'created', accessorFn: (o) => o.createdAt, header: t('date'), meta: { label: t('date') }, cell: ({ row }) => <span className="whitespace-nowrap">{fmt.dateTime(row.original.createdAt)}</span> },
-      { id: 'customer', accessorFn: (o) => o.customerEmail ?? '', header: t('customer'), meta: { label: t('customer') } },
-      { id: 'items', accessorFn: (o) => o.lines.reduce((n, l) => n + l.quantity, 0), header: t('items'), meta: { label: t('items'), className: 'text-end' } },
-      { id: 'total', accessorFn: (o) => o.total ?? 0, header: t('total'), meta: { label: t('total'), className: 'text-end' }, cell: ({ row }) => <span className="tabular-nums">{fmt.money(row.original.total)}</span> },
-      { id: 'status', accessorFn: (o) => o.status, header: t('statusLabel'), meta: { label: t('statusLabel') }, cell: ({ row }) => <OrderStatusBadge status={row.original.status} /> },
+      {
+        id: 'created',
+        accessorFn: (o) => o.createdAt,
+        header: t('date'),
+        meta: { label: t('date') },
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap">{fmt.dateTime(row.original.createdAt)}</span>
+        ),
+      },
+      {
+        id: 'customer',
+        accessorFn: (o) => o.customerEmail ?? '',
+        header: t('customer'),
+        meta: { label: t('customer') },
+      },
+      {
+        id: 'items',
+        accessorFn: (o) => o.lines.reduce((n, l) => n + l.quantity, 0),
+        header: t('items'),
+        meta: { label: t('items'), className: 'text-end' },
+      },
+      {
+        id: 'total',
+        accessorFn: (o) => o.total ?? 0,
+        header: t('total'),
+        meta: { label: t('total'), className: 'text-end' },
+        cell: ({ row }) => <span className="tabular-nums">{fmt.money(row.original.total)}</span>,
+      },
+      {
+        id: 'status',
+        accessorFn: (o) => o.status,
+        header: t('statusLabel'),
+        meta: { label: t('statusLabel') },
+        cell: ({ row }) => <OrderStatusBadge status={row.original.status} />,
+      },
     ],
     [t, fmt],
   );
@@ -73,7 +114,10 @@ export function OrderList() {
     <>
       <PageHeader title={t('title')} />
       <PageBody>
-        <Tabs value={filters.status} onValueChange={(v) => void setFilters({ status: v as (typeof STATUS_FILTERS)[number] })}>
+        <Tabs
+          value={filters.status}
+          onValueChange={(v) => void setFilters({ status: v as (typeof STATUS_FILTERS)[number] })}
+        >
           <TabsList>
             {STATUS_FILTERS.map((s) => (
               <TabsTrigger key={s} value={s}>
@@ -97,16 +141,38 @@ export function OrderList() {
             toolbar={
               <>
                 <div className="relative w-full sm:w-64">
-                  <Search className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input className="ps-8" placeholder={t('searchPlaceholder')} aria-label={t('search')} value={filters.q} onChange={(e) => void setFilters({ q: e.target.value || null })} />
+                  <Search className="text-muted-foreground absolute start-2.5 top-1/2 size-4 -translate-y-1/2" />
+                  <Input
+                    className="ps-8"
+                    placeholder={t('searchPlaceholder')}
+                    aria-label={t('search')}
+                    value={filters.q}
+                    onChange={(e) => void setFilters({ q: e.target.value || null })}
+                  />
                 </div>
                 <div className="flex items-center gap-1">
-                  <Input type="date" className="h-9 w-36" aria-label={t('from')} value={filters.from ?? ''} onChange={(e) => void setFilters({ from: e.target.value || null })} />
+                  <Input
+                    type="date"
+                    className="h-9 w-36"
+                    aria-label={t('from')}
+                    value={filters.from ?? ''}
+                    onChange={(e) => void setFilters({ from: e.target.value || null })}
+                  />
                   <span className="text-muted-foreground">–</span>
-                  <Input type="date" className="h-9 w-36" aria-label={t('to')} value={filters.to ?? ''} onChange={(e) => void setFilters({ to: e.target.value || null })} />
+                  <Input
+                    type="date"
+                    className="h-9 w-36"
+                    aria-label={t('to')}
+                    value={filters.to ?? ''}
+                    onChange={(e) => void setFilters({ to: e.target.value || null })}
+                  />
                 </div>
                 {filtered ? (
-                  <Button variant="ghost" size="sm" onClick={() => void setFilters({ q: null, from: null, to: null })}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void setFilters({ q: null, from: null, to: null })}
+                  >
                     <X /> {t('clearFilters')}
                   </Button>
                 ) : null}

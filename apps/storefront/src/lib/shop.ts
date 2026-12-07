@@ -22,37 +22,35 @@ import { CACHE_TAGS } from './cache-tags';
 import { env } from './env';
 
 /** Uncached API facade; use for mutations and per-user reads (cart, orders). */
-export const storefrontApi = (): StorefrontApi => createStorefrontApi({ baseUrl: env.apiUrl, shopId: env.shopId });
+export const storefrontApi = (): StorefrontApi =>
+  createStorefrontApi({ baseUrl: env.apiUrl, shopId: env.shopId });
 
 const revalidate = () => env.revalidateSeconds;
 
 /** Shop settings (config), cached across requests and revalidated by tag. */
-export const getSettings = cache(
-  (): Promise<ShopSettings> =>
-    unstable_cache(() => storefrontApi().settings(), ['settings', env.shopId], {
-      tags: [CACHE_TAGS.settings],
-      revalidate: revalidate(),
-    })(),
+export const getSettings = cache((): Promise<ShopSettings> =>
+  unstable_cache(() => storefrontApi().settings(), ['settings', env.shopId], {
+    tags: [CACHE_TAGS.settings],
+    revalidate: revalidate(),
+  })(),
 );
 
-export const getCategories = cache(
-  (slot: LanguageSlot): Promise<CatalogCategory[]> =>
-    unstable_cache(() => storefrontApi().categories(slot), ['categories', env.shopId, slot], {
-      tags: [CACHE_TAGS.categories, CACHE_TAGS.catalog],
-      revalidate: revalidate(),
-    })(),
+export const getCategories = cache((slot: LanguageSlot): Promise<CatalogCategory[]> =>
+  unstable_cache(() => storefrontApi().categories(slot), ['categories', env.shopId, slot], {
+    tags: [CACHE_TAGS.categories, CACHE_TAGS.catalog],
+    revalidate: revalidate(),
+  })(),
 );
 
-export const getCatalog = cache(
-  async (slot: LanguageSlot): Promise<CatalogProduct[]> => {
-    const { toggles } = await getSettings();
-    return unstable_cache(
-      () => storefrontApi().catalog(slot, { forceUniqueProductNames: toggles.forceUniqueProductNames }),
-      ['catalog', env.shopId, slot],
-      { tags: [CACHE_TAGS.catalog], revalidate: revalidate() },
-    )();
-  },
-);
+export const getCatalog = cache(async (slot: LanguageSlot): Promise<CatalogProduct[]> => {
+  const { toggles } = await getSettings();
+  return unstable_cache(
+    () =>
+      storefrontApi().catalog(slot, { forceUniqueProductNames: toggles.forceUniqueProductNames }),
+    ['catalog', env.shopId, slot],
+    { tags: [CACHE_TAGS.catalog], revalidate: revalidate() },
+  )();
+});
 
 export const getFacets = cache((categoryId: string) =>
   unstable_cache(() => storefrontApi().facets(categoryId), ['facets', env.shopId, categoryId], {
@@ -105,9 +103,10 @@ export const imageUrl: ImageUrlResolver = (key, transform) => {
  */
 export async function imageDataUrl(key: string): Promise<string | null> {
   const internal = env.imageInternalBaseUrl;
-  const url = internal && env.image.mode === 'direct'
-    ? createImageUrlResolver({ mode: 'direct', baseUrl: internal })(key)
-    : imageUrl(key, { width: 630, height: 630 });
+  const url =
+    internal && env.image.mode === 'direct'
+      ? createImageUrlResolver({ mode: 'direct', baseUrl: internal })(key)
+      : imageUrl(key, { width: 630, height: 630 });
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) return null;
@@ -119,7 +118,10 @@ export async function imageDataUrl(key: string): Promise<string | null> {
   }
 }
 
-export async function findProduct(slot: LanguageSlot, handle: string): Promise<CatalogProduct | null> {
+export async function findProduct(
+  slot: LanguageSlot,
+  handle: string,
+): Promise<CatalogProduct | null> {
   const decoded = decodeURIComponent(handle);
   const catalog = await getCatalog(slot);
   return catalog.find((p) => p.handle === decoded || p.id === decoded || p.sku === decoded) ?? null;

@@ -5,7 +5,15 @@ import { Search } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
-export function SearchBox({ action, placeholder, label }: { action: string; placeholder: string; label: string }) {
+export function SearchBox({
+  action,
+  placeholder,
+  label,
+}: {
+  action: string;
+  placeholder: string;
+  label: string;
+}) {
   const router = useRouter();
   const params = useSearchParams();
   const [value, setValue] = useState(params.get('q') ?? '');
@@ -16,7 +24,10 @@ export function SearchBox({ action, placeholder, label }: { action: string; plac
   };
   return (
     <form role="search" onSubmit={submit} className="relative w-full">
-      <Search className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" aria-hidden />
+      <Search
+        className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+        aria-hidden
+      />
       <Input
         type="search"
         name="q"

@@ -6,7 +6,9 @@ const read = (name: string, fallback?: string): string => {
   const value = process.env[name]?.trim();
   if (value) return value;
   if (fallback !== undefined) return fallback;
-  throw new Error(`Missing required environment variable ${name}. See apps/storefront/.env.example.`);
+  throw new Error(
+    `Missing required environment variable ${name}. See apps/storefront/.env.example.`,
+  );
 };
 
 /** Runtime configuration, read on the server. Nothing here is baked into the client bundle. */

@@ -17,11 +17,17 @@ import { env } from '@/lib/env';
 export async function POST(request: NextRequest) {
   const secret = env.revalidateSecret;
   const provided = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
-  if (!secret || provided.length !== secret.length || !timingSafeEqual(Buffer.from(provided), Buffer.from(secret))) {
+  if (
+    !secret ||
+    provided.length !== secret.length ||
+    !timingSafeEqual(Buffer.from(provided), Buffer.from(secret))
+  ) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
   const body = (await request.json().catch(() => ({}))) as { tags?: unknown };
-  const requested = Array.isArray(body.tags) ? body.tags.filter((t): t is CacheTag => ALL_CACHE_TAGS.includes(t as CacheTag)) : ALL_CACHE_TAGS;
+  const requested = Array.isArray(body.tags)
+    ? body.tags.filter((t): t is CacheTag => ALL_CACHE_TAGS.includes(t as CacheTag))
+    : ALL_CACHE_TAGS;
   for (const tag of requested) revalidateTag(tag, 'max');
   return NextResponse.json({ revalidated: requested, at: new Date().toISOString() });
 }

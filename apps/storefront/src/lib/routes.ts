@@ -15,7 +15,8 @@ export const routes = {
     const qs = search.toString();
     return `/${locale}/products${qs ? `?${qs}` : ''}`;
   },
-  category: (locale: string, category: Pick<CatalogCategory, 'slug'>) => `/${locale}/c/${category.slug}`,
+  category: (locale: string, category: Pick<CatalogCategory, 'slug'>) =>
+    `/${locale}/c/${category.slug}`,
   product: (locale: string, product: Pick<CatalogProduct, 'handle' | 'slug'>) =>
     `/${locale}/p/${encodeURIComponent(product.handle)}/${product.slug}`,
   cart: (locale: string) => `/${locale}/cart`,

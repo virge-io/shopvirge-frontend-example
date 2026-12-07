@@ -21,7 +21,9 @@ describe('cart', () => {
   });
 
   it('removes a line when quantity drops to zero', () => {
-    expect(setQuantity([{ productId: 'x', quantity: 2, plan: 'onetime' }], 'x', 'onetime', 0)).toEqual([]);
+    expect(
+      setQuantity([{ productId: 'x', quantity: 2, plan: 'onetime' }], 'x', 'onetime', 0),
+    ).toEqual([]);
   });
 
   it('prices lines and reports products that disappeared', () => {
@@ -50,7 +52,11 @@ describe('cart', () => {
 describe('estimateShipping', () => {
   const settings = { enabled: true, fixedFee: 4.95, freeAboveEnabled: true, freeAboveAmount: 50 };
   it('charges the fixed fee below the threshold', () => {
-    expect(estimateShipping(20, true, settings)).toEqual({ fee: 4.95, freeApplied: false, threshold: 50 });
+    expect(estimateShipping(20, true, settings)).toEqual({
+      fee: 4.95,
+      freeApplied: false,
+      threshold: 50,
+    });
   });
   it('is free above the threshold or without shippable items', () => {
     expect(estimateShipping(60, true, settings).freeApplied).toBe(true);

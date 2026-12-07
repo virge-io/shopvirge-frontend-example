@@ -27,9 +27,18 @@ const AdminContext = createContext<AdminContextValue | null>(null);
  * Runtime configuration from the server plus the typed API facade. The facade talks to the
  * same-origin proxy (/api/backend), which adds the user's token server-side.
  */
-export function AdminProvider({ config, children }: { config: AdminRuntimeConfig; children: ReactNode }) {
+export function AdminProvider({
+  config,
+  children,
+}: {
+  config: AdminRuntimeConfig;
+  children: ReactNode;
+}) {
   const value = useMemo<AdminContextValue>(() => {
-    const baseUrl = typeof window === 'undefined' ? 'http://localhost/api/backend' : `${window.location.origin}/api/backend`;
+    const baseUrl =
+      typeof window === 'undefined'
+        ? 'http://localhost/api/backend'
+        : `${window.location.origin}/api/backend`;
     return {
       ...config,
       api: createAdminApi({ baseUrl, shopId: config.shopId }),
