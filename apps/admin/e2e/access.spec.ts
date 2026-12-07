@@ -5,12 +5,12 @@ const SHOP_ID = process.env.E2E_SHOP_ID ?? '51799a20-6a7c-4867-9545-fed56051a203
 test('pages require a session and keep the target', async ({ page }) => {
   await page.goto('/products?q=jacket');
   await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fproducts%3Fq%3Djacket/);
-  // Either the Cognito button or the explanation of the missing configuration.
-  await expect(
-    page
-      .getByRole('button', { name: 'Sign in' })
-      .or(page.getByText('Sign-in is not configured yet')),
-  ).toBeVisible();
+  // With Cognito configured the button signs in; without it the page explains what is missing.
+  const signIn = page.getByRole('button', { name: 'Sign in' });
+  await expect(signIn).toBeVisible();
+  if (await signIn.isDisabled()) {
+    await expect(page.getByText('Sign-in is not configured yet')).toBeVisible();
+  }
 });
 
 test('expired session shows a message instead of looping', async ({ page }) => {
