@@ -16,10 +16,11 @@ pnpm dev
 ## Before you open a pull request
 
 ```sh
-pnpm lint && pnpm typecheck && pnpm test
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
+pnpm e2e   # with the stack running, see docs/guides/local-development.md
 ```
 
-All three must pass. When you change something visible, check it in both apps and in both light and dark mode. Check RTL too if you touch layout: use logical properties such as `ms-*`, `pe-*` and `start-*`, not `ml-*` or `left-*`.
+These must pass (CI runs them too). When you change something visible, check it in both apps and in both light and dark mode. Check RTL too if you touch layout: use logical properties such as `ms-*`, `pe-*` and `start-*`, not `ml-*` or `left-*`.
 
 ## Conventions
 

@@ -66,12 +66,13 @@ pnpm dev                      # admin on :3000, storefront on :3001, with hot re
 
 Copy `apps/storefront/.env.example` and `apps/admin/.env.example` to `.env.local` in each app first. Full guide: [docs/guides/local-development.md](docs/guides/local-development.md).
 
-| Command                                      | What it does                      |
-| -------------------------------------------- | --------------------------------- |
-| `pnpm dev`                                   | Both apps in development mode     |
-| `pnpm build`                                 | Production builds                 |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test` | ESLint, strict TypeScript, Vitest |
-| `pnpm format`                                | Prettier                          |
+| Command                                      | What it does                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                                   | Both apps in development mode                                                                                      |
+| `pnpm build`                                 | Production builds                                                                                                  |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | ESLint, strict TypeScript, Vitest                                                                                  |
+| `pnpm e2e`                                   | Playwright end-to-end tests against the running stack ([guide](docs/guides/local-development.md#end-to-end-tests)) |
+| `pnpm format`                                | Prettier                                                                                                           |
 
 ## Repository layout
 

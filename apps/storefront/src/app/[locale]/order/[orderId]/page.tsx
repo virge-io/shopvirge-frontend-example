@@ -73,7 +73,9 @@ export default async function OrderPage({
       {outcome === 'succeeded' ? <ClearCart /> : null}
       <CardHeader className="items-center text-center">
         <Icon className={`size-12 ${view.className}`} aria-hidden />
-        <CardTitle className="text-2xl">{view.title}</CardTitle>
+        <CardTitle className="text-2xl">
+          <h1>{view.title}</h1>
+        </CardTitle>
         {view.body ? <p className="text-muted-foreground">{view.body}</p> : null}
       </CardHeader>
       <CardContent className="space-y-6">

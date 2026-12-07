@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "e2e": "playwright test"
+    "e2e": "playwright test --project=access --project=signed-in",
+    "e2e:login": "playwright test --project=login"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",

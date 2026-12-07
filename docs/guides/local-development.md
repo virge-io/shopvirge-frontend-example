@@ -56,9 +56,25 @@ The backend must validate tokens from the same pool: set `COGNITO_REGION`, `COGN
 | `pnpm typecheck` | `next typegen` + `tsc --noEmit` (strict)                                                                                     |
 | `pnpm test`      | Vitest: `packages/core` (domain logic), `packages/i18n` (message parity), `apps/admin` (mappers, proxy policy, access rules) |
 | `pnpm build`     | Production builds (standalone)                                                                                               |
+| `pnpm e2e`       | Playwright against the running apps (storefront :3001, back-office :3000); see below                                         |
 | `pnpm format`    | Prettier                                                                                                                     |
 
 Turborepo caches results; a second run only repeats what changed.
+
+## End-to-end tests
+
+The Playwright tests in `apps/storefront/e2e` and `apps/admin/e2e` run against a **running** stack with the demo shop: docker compose, or `pnpm dev` with the backend in Docker. Other addresses: `E2E_BASE_URL`.
+
+```sh
+pnpm --filter @shopvirge-ce/storefront exec playwright install chromium   # once
+pnpm e2e
+```
+
+- **Storefront:** catalogue, filters in the URL, search, product page SEO, sitemap, cart, order form up to the payment page, and a phone viewport. The checkout test creates a pending order each run.
+- **Back-office, `access`:** route protection and the backend proxy, no account needed.
+- **Back-office, `signed-in`:** every page, product filter, creating and deleting a tag, language switch. Skipped until you save a session: `pnpm --filter @shopvirge-ce/admin e2e:login` opens a browser, you sign in with Cognito, and the session (12 hours) is stored in `apps/admin/e2e/.auth/` (git-ignored). Each run leaves a deleted `e2e tag …` in the trash.
+
+CI (`.github/workflows/ci.yml`) runs format check, lint, typecheck, unit tests and builds, then starts the compose stack and runs the e2e tests. The signed-in tests are skipped there because CI has no Cognito account. Until backend PR #172 is merged, the e2e job builds the backend from its `feat/community-edition` branch; set the repository variable `BACKEND_REF` to change that.
 
 ## Working on the backend
 

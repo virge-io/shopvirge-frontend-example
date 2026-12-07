@@ -33,7 +33,9 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
     <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-[1fr_320px]">
       <Card>
         <CardHeader>
-          <CardTitle>{t('title')}</CardTitle>
+          <CardTitle>
+            <h1>{t('title')}</h1>
+          </CardTitle>
           {order.number ? (
             <p className="text-muted-foreground text-sm">
               {t('orderNumber', { number: order.number })}
@@ -59,7 +61,9 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
       </Card>
       <Card className="h-fit">
         <CardHeader>
-          <CardTitle className="text-base">{t('summary')}</CardTitle>
+          <CardTitle className="text-base">
+            <h2>{t('summary')}</h2>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <OrderSummary order={order} locale={locale} />
